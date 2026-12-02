@@ -33,7 +33,8 @@
    "BG 10.2",
    "BG 10.4",
    "BG 10.5",
-   "BG 10.8"
+   "BG 10.8",
+   "SB 10.13.19"
   ],
   "slug": "krishna-is-the-source-of-everything"
  },
@@ -118,7 +119,9 @@
  },
  {
   "title": "The dualities we feel is due to our association with our senses and they are temporary",
-  "intro": [],
+  "intro": [
+   "“Be steady. Learn to be an observer and not a participator”"
+  ],
   "refs": [],
   "slug": "the-dualities-we-feel-is-due-to-our-association-with-our"
  },
@@ -128,8 +131,7 @@
    "<li>Pleasure and pain",
    "<li>Success and failure",
    "<li>Heat and cold",
-   "<li>Praise and insult",
-   "“Be steady. Learn to be an observer and not a participator”"
+   "<li>Praise and insult"
   ],
   "refs": [
    "BG 2.14",
