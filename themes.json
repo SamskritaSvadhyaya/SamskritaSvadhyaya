@@ -66,6 +66,7 @@
    "BG 3.9",
    "BG 3.30",
    "BG 9.27",
+   "BG 11.55",
    "BG 12.6",
    "BG 12.7",
    "N 33.2"
@@ -179,5 +180,14 @@
    "BG 3.29"
   ],
   "slug": "the-wise-should-not-disturb-such-people-but-should-help-them"
+ },
+ {
+  "title": "Krishna can be attained only by Bhakti",
+  "intro": [],
+  "refs": [
+   "BG 11.48",
+   "BG 11.54"
+  ],
+  "slug": "krishna-can-be-attained-only-by-bhakti"
  }
 ]
