@@ -48,7 +48,7 @@ Static site of Sanskrit texts, published with GitHub Pages.
   import-drive.py handles Narayaneeyam, Sundarakanda, KK, Yuddhakanda ("Yuddhakanda - Sarga N [...]"; old spelling Yudhdhakanda also matches),
   Bhagavatam and Bhagavad Geeta ("BG-N <yoga>"); NEW chapters of every one of these are allowed
   (within each work's number range, NEW_CHAPTERS_OK). Raghuvamsha (new sargas too: update-website.py),
-  the Eclectic Collection sarga and Ganapati are rebuilt by hand; "KK-Sarga N" (no space before the
+  the Kavyakusumanjali (eclectic-collection) sarga and Ganapati are rebuilt by hand; "KK-Sarga N" (no space before the
   hyphen, the Kavyakusumanjali copies) is refused unless N = 28, so it never lands in Kishkindhakanda.
   A brand-new TEXT or kanda (new folder) is not automatic yet - the owner tells Claude.
 - **`update-website.py` — the owner's one-click updater** (desktop shortcut "Update website" runs it with
@@ -138,7 +138,7 @@ the first address `bhagavad-geeta/themes/…` is rebuilt as redirect stubs). Sou
 Google Doc "Geeta Themes" in the Bhagavad Geeta Drive folder: each theme is a heading (or a bold
 line), optional intro lines and "This teaches:" bullets, then "Shlokas: …" (a list may run onto the
 next line). Each number may carry a text label: BG (default; a bare number = Geeta), N (Narayaneeyam
-32.4), SB (10.11.5 or 11.5), SK/KK/YK (YK = Yuddhakanda) (5.38.33 or 38.33; KK 28.x = the Eclectic Collection sarga),
+32.4), SB (10.11.5 or 11.5), SK/KK/YK (YK = Yuddhakanda) (5.38.33 or 38.33; KK 28.x = the Kavyakusumanjali (eclectic-collection) sarga),
 VR (any full Ramayana number), RV (Raghuvamsha), GA (Ganapati); an unlabelled number takes the
 label before it on the same line; ranges "9.26-27". Update with `python themes.py import
 <download.json>` (-> `themes.json`, commit it; prints "!" lines for unknown labels/odd numbers) then

@@ -239,7 +239,7 @@ def update_one(path, log):
                 "--title", c["title"], "--title-sa", c["title_sa"], "--body", body,
                 *(["--doc", c["doc"]] if c.get("doc") else []))
             run("build.py", "work-index", "--slug", "eclectic-collection")
-            log("  Eclectic Collection: Kishkindhakanda Sarga 28 updated.")
+            log("  Kavyakusumanjali: Kishkindhakanda Sarga 28 updated.")
             return "Kishkindhakanda Sarga 28"
 
         # Every other chapter: import-drive.py knows it from the title (or says it doesn't).

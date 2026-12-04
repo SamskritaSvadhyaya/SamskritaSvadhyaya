@@ -961,7 +961,7 @@ const COLLECTIONS = {
   'shrimad-bhagavatam-canto-10': 'Shrimad Bhagavatam',
   'raghuvamsha': 'Raghuvamsha',
   'ganapati-atharvashirsha': 'Ganapati Atharvashirsha',
-  'eclectic-collection': 'Eclectic Collection',
+  'eclectic-collection': 'Kavyakusumanjali',
 };
 const collectionOf = path => path.split('/')[0];
 
