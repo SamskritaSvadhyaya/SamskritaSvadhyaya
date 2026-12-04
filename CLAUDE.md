@@ -298,3 +298,14 @@ The commands above are for Linux/bash. On Windows:
 
 Note: all 100 dashakas are still visible in git history (commit `8177731`) since the repo is
 public; the user has not asked to rewrite history.
+
+## Announcement emails (new pages only)
+
+`announce.py` + `.github/workflows/announce.yml` (runs on every push that touches texts.json, after the phone's
+"Update website" workflow, or by hand with a dry-run tick-box): every page in texts.json that is not in
+`announced.json` (committed; `python announce.py --init` marks everything as announced) is NEW; all new pages of
+one run go in ONE email from the site's own Gmail (secrets GMAIL_ADDRESS + GMAIL_APP_PASSWORD; app password),
+To: the site address, every reader in Bcc. Readers = Firestore `subscribers/{uid}.email`, read with the
+website-updater service account (GDRIVE_SA_KEY; needs the "Cloud Datastore Viewer" IAM role). Edits to existing
+pages send nothing. Without the secrets nothing is sent and nothing recorded (announced once set up). Actions
+logs are public: never print reader addresses. A hidden text shown later = all its chapters are new (max 10 listed per work).
