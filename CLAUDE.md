@@ -304,7 +304,7 @@ public; the user has not asked to rewrite history.
 `announce.py` + `.github/workflows/announce.yml` (runs on every push that touches texts.json, after the phone's
 "Update website" workflow, or by hand with a dry-run tick-box): every page in texts.json that is not in
 `announced.json` (committed; `python announce.py --init` marks everything as announced) is NEW; all new pages of
-one run go in ONE email from the site's own Gmail (secrets GMAIL_ADDRESS + GMAIL_APP_PASSWORD; app password),
+one run go in ONE email sent through Brevo (free; secrets SENDER_EMAIL = the site Gmail, verified as a Brevo sender, + BREVO_API_KEY; Gmail app passwords were "not available" for the new account; GMAIL_APP_PASSWORD SMTP still works as a fallback), Bcc batches of 90,
 To: the site address, every reader in Bcc. Readers = Firestore `subscribers/{uid}.email`, read with the
 website-updater service account (GDRIVE_SA_KEY; needs the "Cloud Datastore Viewer" IAM role). Edits to existing
 pages send nothing. Without the secrets nothing is sent and nothing recorded (announced once set up). Actions

@@ -5,12 +5,13 @@ already on the site send nothing.
 
 Runs on GitHub (.github/workflows/announce.yml) after every publish. announced.json (committed) lists
 every page already announced; anything in texts.json that is not in it is new. All new pages of one
-publish go in ONE email, sent from the site's own Gmail with every reader in Bcc (readers never see
+publish go in ONE email, sent through Brevo from the site's own Gmail address with every reader in Bcc (readers never see
 each other's addresses).
 
 Secrets (repository settings -> Secrets and variables -> Actions):
-  GMAIL_ADDRESS        the site's Gmail address
-  GMAIL_APP_PASSWORD   an app password of that Gmail account
+  SENDER_EMAIL         the site's Gmail address (verified as a sender in Brevo)
+  BREVO_API_KEY        the Brevo (free email service) API key - sends the email
+                       (or, instead of Brevo: GMAIL_APP_PASSWORD, an app password of that Gmail)
   GDRIVE_SA_KEY        the website-updater service account (also needs the "Cloud Datastore Viewer"
                        role in Google Cloud project samskrita-svadhyaya, to read the subscriber list)
 Without them nothing is sent and nothing is recorded, so the pages are announced once it is set up.
@@ -120,9 +121,11 @@ def main():
         return
     subject, text, html = message(new)
     print("Subject: " + subject + "\n\n" + text + "\n")
-    sender, password = os.environ.get("GMAIL_ADDRESS", "").strip(), os.environ.get("GMAIL_APP_PASSWORD", "").strip()
-    if not (sender and password and os.environ.get("GDRIVE_SA_KEY")):
-        print("Emails are not set up yet (GMAIL_ADDRESS / GMAIL_APP_PASSWORD / GDRIVE_SA_KEY): nothing sent."
+    sender = (os.environ.get("SENDER_EMAIL") or os.environ.get("GMAIL_ADDRESS") or "").strip()
+    brevo = os.environ.get("BREVO_API_KEY", "").strip()
+    password = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
+    if not (sender and (brevo or password) and os.environ.get("GDRIVE_SA_KEY")):
+        print("Emails are not set up yet (SENDER_EMAIL + BREVO_API_KEY, and GDRIVE_SA_KEY): nothing sent."
               " These pages will be announced once it is set up.")
         return
     to = subscribers()
@@ -130,7 +133,17 @@ def main():
     if dry:
         print("Dry run: nothing sent.")
         return
-    if to:
+    if to and brevo:                                   # Brevo (free): at most 99 recipients per email
+        import requests
+        for i in range(0, len(to), 90):
+            r = requests.post("https://api.brevo.com/v3/smtp/email", timeout=60, headers={"api-key": brevo}, json={
+                "sender": {"name": "Samskrita Svadhyaya", "email": sender},
+                "to": [{"email": sender}], "bcc": [{"email": e} for e in to[i:i + 90]],
+                "subject": subject, "textContent": text, "htmlContent": html})
+            if not r.ok:
+                raise SystemExit(f"Brevo said {r.status_code}: " + ("(details hidden: they name addresses)" if "@" in r.text else r.text[:300]))
+        print(f"Sent to {len(to)} reader(s).")
+    elif to:
         msg = EmailMessage()
         msg["Subject"], msg["From"], msg["To"] = subject, f"Samskrita Svadhyaya <{sender}>", sender
         msg["Bcc"] = ", ".join(to)
