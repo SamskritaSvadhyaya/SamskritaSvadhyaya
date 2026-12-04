@@ -55,7 +55,7 @@ Static site of Sanskrit texts, published with GitHub Pages.
   pythonw): she downloads a doc via File -> Download -> Web page (.html, zipped), picks the zip(s) in the
   window; the doc is recognised by the FILE NAME (= doc title, " (1)" suffixes ignored) and routed to
   import-drive.py, or by hand-coded rules for Raghuvamsha sargas, the Eclectic KK Sarga 28, Ganapati,
-  "Geeta Themes" and "Disclaimer and Credits" (converter reproduces `_disclaimer_body.html` exactly);
+  "Geeta Themes", any Kavyakusumanjali piece whose doc title = its page title (texts.json eclectic-collection chapter `title`; updates only, a NEW piece is added by Claude) and "Disclaimer and Credits" (converter reproduces `_disclaimer_body.html` exactly);
   then `build.py home`, git pull/commit/push. Refuses to start if the folder has uncommitted changes;
   on any error it resets the folder (nothing published). CLI: `python update-website.py FILE... --no-publish`.
   The browser zip has no doc id: import-drive.py then keeps the chapter's known `doc` (synced refreshed).

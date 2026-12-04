@@ -242,6 +242,21 @@ def update_one(path, log):
             log("  Kavyakusumanjali: Kishkindhakanda Sarga 28 updated.")
             return "Kishkindhakanda Sarga 28"
 
+        # Any other Kavyakusumanjali piece (slug eclectic-collection): the doc title = the page's title.
+        # Its Sanskrit heading and card description stay as set when it was first added. A NEW piece
+        # is not added here (it needs a Sanskrit heading/description chosen) - ask Claude.
+        c = next((c for c in entry("eclectic-collection")["chapters"]
+                  if c["title"].strip().lower() == title.strip().lower()), None)
+        if c is not None:
+            j = wrap(title, data, tmp, c.get("doc"))
+            run("build.py", "page", "--work", "eclectic-collection", "--slug", c["slug"], "--n", str(c["n"]),
+                "--title", c["title"], "--title-sa", c["title_sa"], "--subtitle", "",
+                *(["--subject", c["subject"]] if c.get("subject") else []),
+                "--body", body_from(j, tmp), *(["--doc", c["doc"]] if c.get("doc") else []))
+            run("build.py", "work-index", "--slug", "eclectic-collection")
+            log(f"  Kavyakusumanjali: {c['title']} updated.")
+            return c["title"]
+
         # Every other chapter: import-drive.py knows it from the title (or says it doesn't).
         j = wrap(title, data, tmp)
         try:
