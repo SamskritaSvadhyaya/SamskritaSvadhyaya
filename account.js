@@ -1168,6 +1168,25 @@ function accountPage() {
       const ts = p.studiedAt || p.updated;
       if (ts && ts.seconds > g.last) { g.last = ts.seconds; g.lastTs = ts; }
     }
+    // Study tracker (owner + study members): a text in the tracker counts only its LATEST cycle,
+    // so the bar starts again from 0 when a new cycle begins.
+    for (const t of Object.values(profile.tracker || {})) {
+      const cycle = Math.max(1, +t?.cycles || 1);
+      const counts = {};
+      for (const [cell, v] of Object.entries(t?.cells || {})) {
+        const i = cell.lastIndexOf('~');
+        if (!v || +cell.slice(i + 1) !== cycle) continue;
+        const path = cell.slice(0, i).replace(/^geeta\//, 'bhagavad-geeta/');
+        const key = textKey({ path });
+        if (totals[key]) counts[key] = (counts[key] || 0) + 1;
+      }
+      for (const key of new Set([...Object.keys(counts),
+        ...Object.keys(t?.cells || {}).map(c => textKey({ path: c.slice(0, c.lastIndexOf('~')).replace(/^geeta\//, 'bhagavad-geeta/') }))])) {
+        if (!totals[key]) continue;
+        const g = groups.get(key) || group(key, textName(key, { path: key + '/' }));
+        g.n = Math.min(counts[key] || 0, g.total);
+      }
+    }
     // Texts read before but with nothing studied in the current reading.
     const pastLabels = () => { try { return JSON.parse(document.getElementById('text-labels')?.textContent || '{}'); } catch { return {}; } };
     const fmt = ts => ts ? new Date(ts.seconds * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
