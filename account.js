@@ -257,6 +257,17 @@ function readingPage(user) {
     return null;
   })();
   let trk = null;                                  // { key, cell, cycle, value } once loaded
+  // After a tick: if every chapter of that tab now has a mark in this cycle, start the next one
+  // (the tab's chapter list comes from the tracker page's data).
+  async function nextCycleIfDone(key, cycle) {
+    const html = await (await fetch(BASE + 'tracker/', { cache: 'no-cache' })).text();
+    const m = html.match(/<script type="application\/json" id="tracker-data">([\s\S]*?)<\/script>/);
+    const rows = (JSON.parse(m ? m[1] : '[]').find(x => x.key === key) || {}).rows || [];
+    const t = ((await getDoc(uref)).data()?.tracker || {})[key] || {};
+    const cells = t.cells || {};
+    if (!rows.length || Math.max(1, +t.cycles || 1) !== cycle || !rows.every(r => cells[`${r.id}~${cycle}`])) return;
+    await setDoc(uref, { tracker: { [key]: { cycles: cycle + 1 } } }, { merge: true });
+  }
   const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const dayLabel = v => v === 'done' ? '' : new Date(v + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
@@ -439,7 +450,8 @@ function readingPage(user) {
       Promise.all([
         setDoc(uref, { tracker: { [trk.key]: { cells: { [trk.cell]: trk.value } } } }, { merge: true }),
         save(on ? { studied: true, studiedAt: serverTimestamp() } : { studied: false }),
-      ]).catch(e => { alert('Not saved — ' + friendly(e)); });
+      ]).then(() => on && nextCycleIfDone(trk.key, trk.cycle))
+        .catch(e => { alert('Not saved — ' + friendly(e)); });
       return;
     }
     const on = !state.studied;
@@ -1505,9 +1517,15 @@ function trackerPage() {
       d.cycles = Math.max(1, +d.cycles || 1);
       return d;
     };
+    // Ticking the last empty chapter of the latest cycle starts the next cycle automatically.
     const saveCell = (k, cell, value) => {
-      data(k).cells[cell] = value;
-      return setDoc(userRef(user.uid), { tracker: { [k]: { cells: { [cell]: value } } } }, { merge: true });
+      const d = data(k);
+      d.cells[cell] = value;
+      const rows = texts.find(x => x.key === k)?.rows || [];
+      const c = +cell.split('~').pop();
+      const next = value && c === d.cycles && rows.length && rows.every(r => d.cells[`${r.id}~${c}`]);
+      if (next) d.cycles = c + 1;
+      return setDoc(userRef(user.uid), { tracker: { [k]: { cells: { [cell]: value }, ...(next ? { cycles: c + 1 } : {}) } } }, { merge: true });
     };
 
     function render() {
