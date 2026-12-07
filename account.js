@@ -1456,6 +1456,7 @@ function mailComposer(btn, box, rows) {
         // Only the texts that still get new pages (owner, 2026-12-07): add a folder here if that changes.
         .filter(p => /^(bhagavad-geeta|eclectic-collection)\/[^/]+\/$/.test(p.url.slice(BASE.length)))
         .filter(p => p.day >= new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10))   // added in the last 7 days
+        .filter(p => !sent.includes(p.url))                   // already put in an email: gone from the list
         .sort((a, b) => b.day.localeCompare(a.day));
       await Promise.all(pages.map(async p => {
         try {
@@ -1464,10 +1465,10 @@ function mailComposer(btn, box, rows) {
         } catch { p.title = p.url; }
       }));
     } catch { box.innerHTML = '<p class="acct-fine">Could not read the list of pages. Try again in a moment.</p>'; return; }
-    if (!pages.length) { box.innerHTML = '<p class="acct-fine">No new pages in the last 7 days.</p>'; return; }
+    if (!pages.length) { box.innerHTML = '<p class="acct-fine">No new pages since your last email.</p>'; return; }
     box.innerHTML = `<p class="acct-fine">Tick the pages to announce (pages added in the last 7 days, newest first):</p>
       <ul class="acct-mail-list">${pages.map((p, i) => `<li><label><input type="checkbox" data-i="${i}">
-        ${esc(p.title)} <span class="acct-fine">${esc(p.day)}${sent.includes(p.url) ? ' · already emailed' : ''}</span></label></li>`).join('')}</ul>
+        ${esc(p.title)} <span class="acct-fine">${esc(p.day)}</span></label></li>`).join('')}</ul>
       <label class="acct-fine">Send from (Gmail address, or its account number - 0, 1, 2…): <input type="text" class="acct-mail-from" size="30"></label><br>
       <button type="button" class="acct-secondary acct-mail-go">Open the email in Gmail (${emails.length} reader${emails.length === 1 ? '' : 's'} in BCC)</button>
       <p class="acct-fine">Gmail opens a draft in a new tab; check it, then press Send. The address above must be signed in to Gmail in this browser (add it with “Add another account” in Gmail if needed).</p>`;
@@ -1486,6 +1487,7 @@ function mailComposer(btn, box, rows) {
       window.open(url, '_blank', 'noopener');
       sent = [...new Set([...sent, ...picked.map(p => p.url)])].slice(-200);
       try { localStorage.setItem('ss-announced', JSON.stringify(sent)); } catch {}
+      box.innerHTML = '<p class="acct-fine">Done - these pages are cleared from the list. New pages will appear here once they are added.</p>';
     });
   });
 }
