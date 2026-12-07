@@ -1455,7 +1455,8 @@ function mailComposer(btn, box, rows) {
       pages = Object.entries(added).map(([path, day]) => ({ url: BASE + path, day }))
         // Only the texts that still get new pages (owner, 2026-12-07): add a folder here if that changes.
         .filter(p => /^(bhagavad-geeta|eclectic-collection)\/[^/]+\/$/.test(p.url.slice(BASE.length)))
-        .sort((a, b) => b.day.localeCompare(a.day)).slice(0, 15);
+        .filter(p => p.day >= new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10))   // added in the last 30 days
+        .sort((a, b) => b.day.localeCompare(a.day));
       await Promise.all(pages.map(async p => {
         try {
           const h = await (await fetch(p.url)).text();
@@ -1463,7 +1464,8 @@ function mailComposer(btn, box, rows) {
         } catch { p.title = p.url; }
       }));
     } catch { box.innerHTML = '<p class="acct-fine">Could not read the list of pages. Try again in a moment.</p>'; return; }
-    box.innerHTML = `<p class="acct-fine">Tick the pages to announce (newest pages first, with the day each was added):</p>
+    if (!pages.length) { box.innerHTML = '<p class="acct-fine">No new pages in the last 30 days.</p>'; return; }
+    box.innerHTML = `<p class="acct-fine">Tick the pages to announce (pages added in the last 30 days, newest first):</p>
       <ul class="acct-mail-list">${pages.map((p, i) => `<li><label><input type="checkbox" data-i="${i}">
         ${esc(p.title)} <span class="acct-fine">${esc(p.day)}${sent.includes(p.url) ? ' · already emailed' : ''}</span></label></li>`).join('')}</ul>
       <label class="acct-fine">Send from (Gmail address, or its account number - 0, 1, 2…): <input type="text" class="acct-mail-from" size="30"></label><br>
