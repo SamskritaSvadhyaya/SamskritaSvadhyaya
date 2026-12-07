@@ -1478,7 +1478,7 @@ function mailComposer(btn, box, rows) {
       const sender = from.value.trim();
       try { localStorage.setItem('ss-mail-from', sender); } catch {}
       // /mail/u/<address>/ makes Gmail open the draft in that account (it must be signed in in this browser).
-      const url = 'https://mail.google.com/mail/' + (sender ? 'u/' + encodeURIComponent(sender) + '/' : '') + '?view=cm&fs=1&bcc=' + encodeURIComponent(emails.join(','))
+      const url = 'https://mail.google.com/mail/' + (sender ? 'u/' + encodeURIComponent(sender) + '/' : '') + '?' + (sender ? 'authuser=' + encodeURIComponent(sender) + '&' : '') + 'view=cm&fs=1&bcc=' + encodeURIComponent(emails.join(','))
         + '&su=' + encodeURIComponent(su) + '&body=' + encodeURIComponent(body);
       window.open(url, '_blank', 'noopener');
       sent = [...new Set([...sent, ...picked.map(p => p.url)])].slice(-200);
