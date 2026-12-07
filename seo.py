@@ -278,8 +278,35 @@ def lastmods(paths):
     return out
 
 
+ADDED = ROOT / "pages-added.json"
+
+
+def added_dates(found):
+    """pages-added.json: {url path: day the page first went on the site} (from git history the
+    first time, today for a brand-new page). The owner's "Email the readers about new pages" button
+    lists pages by this date, so edits to old pages don't show up as new."""
+    try:
+        known = json.loads(ADDED.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        known = {}
+    today = date.today().isoformat()
+    out = {}
+    for path, url_path in found:
+        day = known.get(url_path)
+        if not day:
+            try:
+                log = subprocess.run(["git", "log", "--diff-filter=A", "--format=%cs", "--", path], cwd=ROOT,
+                                     capture_output=True, text=True, encoding="utf-8", check=True).stdout.split()
+            except (OSError, subprocess.CalledProcessError):
+                log = []
+            day = log[-1] if log else today
+        out[url_path] = day
+    ADDED.write_text(json.dumps(out, indent=0, sort_keys=True) + "\n", encoding="utf-8")
+
+
 def main():
     found = [(path, url_path) for path, url_path, info in pages() if apply(path, url_path, info)]
+    added_dates(found)
     dates = lastmods([p for p, _ in found])
     urls = [(SITE + url_path, dates[path]) for path, url_path in found]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>',

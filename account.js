@@ -1450,10 +1450,10 @@ function mailComposer(btn, box, rows) {
     box.innerHTML = '<p class="acct-fine">Finding the latest pages…</p>';
     let pages = [];
     try {
-      const xml = await (await fetch(BASE + 'sitemap.xml', { cache: 'no-cache' })).text();
-      pages = [...xml.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)]
-        .map(m => ({ url: m[1], day: m[2] }))
-        .filter(p => p.url !== BASE && !/\/(themes|account|privacy|disclaimer|tracker)\//.test(p.url) && p.url.split('/').filter(Boolean).length > 4)
+      // pages-added.json (seo.py): the day each page FIRST went on the site, so edits don't count.
+      const added = await (await fetch(BASE + 'pages-added.json', { cache: 'no-cache' })).json();
+      pages = Object.entries(added).map(([path, day]) => ({ url: BASE + path, day }))
+        .filter(p => !/^(themes|account|privacy|disclaimer|tracker)\//.test(p.url.slice(BASE.length)) && p.url.slice(BASE.length).split('/').filter(Boolean).length > 1)
         .sort((a, b) => b.day.localeCompare(a.day)).slice(0, 15);
       await Promise.all(pages.map(async p => {
         try {
@@ -1462,7 +1462,7 @@ function mailComposer(btn, box, rows) {
         } catch { p.title = p.url; }
       }));
     } catch { box.innerHTML = '<p class="acct-fine">Could not read the list of pages. Try again in a moment.</p>'; return; }
-    box.innerHTML = `<p class="acct-fine">Tick the pages to announce (most recently changed first):</p>
+    box.innerHTML = `<p class="acct-fine">Tick the pages to announce (newest pages first, with the day each was added):</p>
       <ul class="acct-mail-list">${pages.map((p, i) => `<li><label><input type="checkbox" data-i="${i}">
         ${esc(p.title)} <span class="acct-fine">${esc(p.day)}${sent.includes(p.url) ? ' · already emailed' : ''}</span></label></li>`).join('')}</ul>
       <label class="acct-fine">Send from (Gmail address, or its account number - 0, 1, 2…): <input type="text" class="acct-mail-from" size="30"></label><br>
