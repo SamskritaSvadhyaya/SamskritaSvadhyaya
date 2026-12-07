@@ -1465,7 +1465,7 @@ function mailComposer(btn, box, rows) {
     box.innerHTML = `<p class="acct-fine">Tick the pages to announce (most recently changed first):</p>
       <ul class="acct-mail-list">${pages.map((p, i) => `<li><label><input type="checkbox" data-i="${i}">
         ${esc(p.title)} <span class="acct-fine">${esc(p.day)}${sent.includes(p.url) ? ' · already emailed' : ''}</span></label></li>`).join('')}</ul>
-      <label class="acct-fine">Send from (Gmail address): <input type="email" class="acct-mail-from" size="30"></label><br>
+      <label class="acct-fine">Send from (Gmail address, or its account number - 0, 1, 2…): <input type="text" class="acct-mail-from" size="30"></label><br>
       <button type="button" class="acct-secondary acct-mail-go">Open the email in Gmail (${emails.length} reader${emails.length === 1 ? '' : 's'} in BCC)</button>
       <p class="acct-fine">Gmail opens a draft in a new tab; check it, then press Send. The address above must be signed in to Gmail in this browser (add it with “Add another account” in Gmail if needed).</p>`;
     const from = box.querySelector('.acct-mail-from');
@@ -1478,7 +1478,7 @@ function mailComposer(btn, box, rows) {
       const sender = from.value.trim();
       try { localStorage.setItem('ss-mail-from', sender); } catch {}
       // /mail/u/<address>/ makes Gmail open the draft in that account (it must be signed in in this browser).
-      const url = 'https://mail.google.com/mail/' + (sender ? 'u/' + encodeURIComponent(sender) + '/' : '') + '?' + (sender ? 'authuser=' + encodeURIComponent(sender) + '&' : '') + 'view=cm&fs=1&bcc=' + encodeURIComponent(emails.join(','))
+      const url = 'https://mail.google.com/mail/' + (sender ? 'u/' + (/^\d+$/.test(sender) ? sender : encodeURIComponent(sender)) + '/' : '') + '?' + (sender && !/^\d+$/.test(sender) ? 'authuser=' + encodeURIComponent(sender) + '&' : '') + 'view=cm&fs=1&bcc=' + encodeURIComponent(emails.join(','))
         + '&su=' + encodeURIComponent(su) + '&body=' + encodeURIComponent(body);
       window.open(url, '_blank', 'noopener');
       sent = [...new Set([...sent, ...picked.map(p => p.url)])].slice(-200);
