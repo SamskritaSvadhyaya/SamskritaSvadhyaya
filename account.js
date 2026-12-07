@@ -1453,7 +1453,8 @@ function mailComposer(btn, box, rows) {
       // pages-added.json (seo.py): the day each page FIRST went on the site, so edits don't count.
       const added = await (await fetch(BASE + 'pages-added.json', { cache: 'no-cache' })).json();
       pages = Object.entries(added).map(([path, day]) => ({ url: BASE + path, day }))
-        .filter(p => !/^(themes|account|privacy|disclaimer|tracker)\//.test(p.url.slice(BASE.length)) && p.url.slice(BASE.length).split('/').filter(Boolean).length > 1)
+        // Only the texts that still get new pages (owner, 2026-12-07): add a folder here if that changes.
+        .filter(p => /^(bhagavad-geeta|eclectic-collection)\/[^/]+\/$/.test(p.url.slice(BASE.length)))
         .sort((a, b) => b.day.localeCompare(a.day)).slice(0, 15);
       await Promise.all(pages.map(async p => {
         try {
