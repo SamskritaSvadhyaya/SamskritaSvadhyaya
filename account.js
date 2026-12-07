@@ -1418,8 +1418,11 @@ async function adminPanel(el) {
   panel.innerHTML = `<summary>Admin <span class="acct-count">only you see this</span></summary>
     <div class="acct-admin-body"><section class="acct-section acct-small"><h2>Announcements</h2>
     <p>Announcements list: <strong>${rows.length}</strong> reader${rows.length === 1 ? '' : 's'} opted in.</p>
-    <button type="button" class="acct-secondary">Download list (CSV)</button></section></div>`;
+    <button type="button" class="acct-secondary">Download list (CSV)</button>
+    <button type="button" class="acct-secondary acct-mail-open">Email the readers about new pages…</button>
+    <div class="acct-mail" hidden></div></section></div>`;
   (el.closest('.acct-small-row') || el).after(panel);
+  mailComposer(panel.querySelector('.acct-mail-open'), panel.querySelector('.acct-mail'), rows);
   panel.querySelector('button').addEventListener('click', () => {
     const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const csv = 'Name,Email,Joined\r\n' + rows.map(r => [r.name, r.email, r.at ? new Date(r.at.seconds * 1000).toISOString().slice(0, 10) : ''].map(q).join(',')).join('\r\n');
@@ -1430,6 +1433,52 @@ async function adminPanel(el) {
     a.click();
   });
   membersPanel(panel.querySelector('.acct-admin-body > section'));
+}
+
+// Site owner: "Email the readers about new pages…" - lists the most recently changed pages (from
+// sitemap.xml), she ticks the new ones, and it opens a Gmail draft with every subscriber in BCC
+// and the ticked pages as links. She reads it and presses Send herself. Pages already put in an
+// email are remembered in this browser (localStorage ss-announced) and start unticked.
+function mailComposer(btn, box, rows) {
+  const emails = [...new Set(rows.map(r => (r.email || '').trim()).filter(Boolean))];
+  let sent = [];
+  try { sent = JSON.parse(localStorage.getItem('ss-announced') || '[]'); } catch {}
+  btn.addEventListener('click', async () => {
+    if (!box.hidden) { box.hidden = true; return; }
+    box.hidden = false;
+    if (!emails.length) { box.innerHTML = '<p class="acct-fine">No readers have opted in yet.</p>'; return; }
+    box.innerHTML = '<p class="acct-fine">Finding the latest pages…</p>';
+    let pages = [];
+    try {
+      const xml = await (await fetch(BASE + 'sitemap.xml', { cache: 'no-cache' })).text();
+      pages = [...xml.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)]
+        .map(m => ({ url: m[1], day: m[2] }))
+        .filter(p => p.url !== BASE && !/\/(themes|account|privacy|disclaimer|tracker)\//.test(p.url) && p.url.split('/').filter(Boolean).length > 4)
+        .sort((a, b) => b.day.localeCompare(a.day)).slice(0, 15);
+      await Promise.all(pages.map(async p => {
+        try {
+          const h = await (await fetch(p.url)).text();
+          p.title = (h.match(/<title>([^<]*)<\/title>/) || [, p.url])[1].replace(/\s*\|\s*Samskrita Svadhyaya\s*$/, '').split(' — ')[0].replace(/&amp;/g, '&').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"');
+        } catch { p.title = p.url; }
+      }));
+    } catch { box.innerHTML = '<p class="acct-fine">Could not read the list of pages. Try again in a moment.</p>'; return; }
+    box.innerHTML = `<p class="acct-fine">Tick the pages to announce (most recently changed first):</p>
+      <ul class="acct-mail-list">${pages.map((p, i) => `<li><label><input type="checkbox" data-i="${i}">
+        ${esc(p.title)} <span class="acct-fine">${esc(p.day)}${sent.includes(p.url) ? ' · already emailed' : ''}</span></label></li>`).join('')}</ul>
+      <button type="button" class="acct-secondary acct-mail-go">Open the email in Gmail (${emails.length} reader${emails.length === 1 ? '' : 's'} in BCC)</button>
+      <p class="acct-fine">Gmail opens a draft in a new tab; check it, then press Send. Make sure Gmail is signed in to the account you want to send from.</p>`;
+    box.querySelector('.acct-mail-go').addEventListener('click', () => {
+      const picked = [...box.querySelectorAll('input:checked')].map(c => pages[+c.dataset.i]);
+      if (!picked.length) { alert('Tick at least one page.'); return; }
+      const body = `Namaste,\n\nNew on Samskrita Svadhyaya:\n\n${picked.map(p => `• ${p.title}\n  ${p.url}`).join('\n\n')}\n\nHappy reading!\n\n—\nYou are receiving this because you ticked “Email me when new chapters are released”. To stop, untick it on your Account page: ${BASE}account/`;
+      const su = picked.length === 1 ? `New on Samskrita Svadhyaya: ${picked[0].title}` : 'New on Samskrita Svadhyaya';
+      const url = 'https://mail.google.com/mail/?view=cm&fs=1&bcc=' + encodeURIComponent(emails.join(','))
+        + '&su=' + encodeURIComponent(su) + '&body=' + encodeURIComponent(body);
+      window.open(url, '_blank', 'noopener');
+      sent = [...new Set([...sent, ...picked.map(p => p.url)])].slice(-200);
+      try { localStorage.setItem('ss-announced', JSON.stringify(sent)); } catch {}
+    });
+  });
 }
 
 // Site owner: who gets the study features (tracker, cycle-aware "Mark as studied"). The list is
