@@ -1465,14 +1465,20 @@ function mailComposer(btn, box, rows) {
     box.innerHTML = `<p class="acct-fine">Tick the pages to announce (most recently changed first):</p>
       <ul class="acct-mail-list">${pages.map((p, i) => `<li><label><input type="checkbox" data-i="${i}">
         ${esc(p.title)} <span class="acct-fine">${esc(p.day)}${sent.includes(p.url) ? ' · already emailed' : ''}</span></label></li>`).join('')}</ul>
+      <label class="acct-fine">Send from (Gmail address): <input type="email" class="acct-mail-from" size="30"></label><br>
       <button type="button" class="acct-secondary acct-mail-go">Open the email in Gmail (${emails.length} reader${emails.length === 1 ? '' : 's'} in BCC)</button>
-      <p class="acct-fine">Gmail opens a draft in a new tab; check it, then press Send. Make sure Gmail is signed in to the account you want to send from.</p>`;
+      <p class="acct-fine">Gmail opens a draft in a new tab; check it, then press Send. The address above must be signed in to Gmail in this browser (add it with “Add another account” in Gmail if needed).</p>`;
+    const from = box.querySelector('.acct-mail-from');
+    try { from.value = localStorage.getItem('ss-mail-from') || auth.currentUser?.email || ''; } catch { from.value = auth.currentUser?.email || ''; }
     box.querySelector('.acct-mail-go').addEventListener('click', () => {
       const picked = [...box.querySelectorAll('input:checked')].map(c => pages[+c.dataset.i]);
       if (!picked.length) { alert('Tick at least one page.'); return; }
       const body = `Namaste,\n\nNew on Samskrita Svadhyaya:\n\n${picked.map(p => `• ${p.title}\n  ${p.url}`).join('\n\n')}\n\nHappy reading!\n\n—\nYou are receiving this because you ticked “Email me when new chapters are released”. To stop, untick it on your Account page: ${BASE}account/`;
       const su = picked.length === 1 ? `New on Samskrita Svadhyaya: ${picked[0].title}` : 'New on Samskrita Svadhyaya';
-      const url = 'https://mail.google.com/mail/?view=cm&fs=1&bcc=' + encodeURIComponent(emails.join(','))
+      const sender = from.value.trim();
+      try { localStorage.setItem('ss-mail-from', sender); } catch {}
+      // /mail/u/<address>/ makes Gmail open the draft in that account (it must be signed in in this browser).
+      const url = 'https://mail.google.com/mail/' + (sender ? 'u/' + encodeURIComponent(sender) + '/' : '') + '?view=cm&fs=1&bcc=' + encodeURIComponent(emails.join(','))
         + '&su=' + encodeURIComponent(su) + '&body=' + encodeURIComponent(body);
       window.open(url, '_blank', 'noopener');
       sent = [...new Set([...sent, ...picked.map(p => p.url)])].slice(-200);
