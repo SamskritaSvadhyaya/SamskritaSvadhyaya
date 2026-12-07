@@ -207,7 +207,7 @@ account; Authentication: Email/Password + Google; Firestore, lite SDK 11.10.0 fr
   the site owner gets a CSV download button on the Account page).
   Announcement emails are sent by hand: Admin box -> "Email the readers about new pages…" (account.js `mailComposer`)
   lists Geeta + Kavyakusumanjali pages ADDED in the last 7 days by `pages-added.json` (seo.py: day each page first went on the site, from git history; edits don't count - commit it), she ticks the new ones, it opens a Gmail draft
-  (subscribers in BCC, links in the body) and she presses Send. Already-emailed pages: localStorage `ss-announced`.
+  (subscribers in BCC, links in the body) and she presses Send. Emailed pages are cleared from the list: Firestore `config/announced {urls}` (owner-only rule) + localStorage `ss-announced`.
 - Progress box shows only bars per text ("N of TOTAL studied" / "completed"); the earlier
   reading-cycles and past-readings features were removed at the owner's request (Nov 2026).
   `favs: {n: {t, num}}` = ♥ favourite shlokas (heart under each ribbon; matched back like the

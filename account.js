@@ -1443,9 +1443,13 @@ function mailComposer(btn, box, rows) {
   const emails = [...new Set(rows.map(r => (r.email || '').trim()).filter(Boolean))];
   let sent = [];
   try { sent = JSON.parse(localStorage.getItem('ss-announced') || '[]'); } catch {}
+  // Emailed pages are kept in Firestore config/announced {urls} (owner only), so every device
+  // agrees; localStorage is the fallback until the new rules are published.
+  const aref = doc(db, 'config', 'announced');
   btn.addEventListener('click', async () => {
     if (!box.hidden) { box.hidden = true; return; }
     box.hidden = false;
+    try { const snap = await getDoc(aref); if (snap.exists()) sent = [...new Set([...sent, ...(snap.data().urls || [])])]; } catch {}
     if (!emails.length) { box.innerHTML = '<p class="acct-fine">No readers have opted in yet.</p>'; return; }
     box.innerHTML = '<p class="acct-fine">Finding the latest pages…</p>';
     let pages = [];
@@ -1487,6 +1491,7 @@ function mailComposer(btn, box, rows) {
       window.open(url, '_blank', 'noopener');
       sent = [...new Set([...sent, ...picked.map(p => p.url)])].slice(-200);
       try { localStorage.setItem('ss-announced', JSON.stringify(sent)); } catch {}
+      setDoc(aref, { urls: sent, updated: serverTimestamp() }).catch(() => {});
       box.innerHTML = '<p class="acct-fine">Done - these pages are cleared from the list. New pages will appear here once they are added.</p>';
     });
   });
