@@ -205,6 +205,9 @@ account; Authentication: Email/Password + Google; Firestore, lite SDK 11.10.0 fr
   top-level text ("Where I stopped", links `#mark`); the home-page box (continue / where I stopped /
   bookmarks link, account.js `homeContinue`) is switched OFF at the owner's request - the Account page is enough), `subscribers/{uid}` (announcements list;
   the site owner gets a CSV download button on the Account page).
+  Announcement emails are sent by hand: Admin box -> "Email the readers about new pages…" (account.js `mailComposer`)
+  lists the 15 latest-changed chapter pages from sitemap.xml, she ticks the new ones, it opens a Gmail draft
+  (subscribers in BCC, links in the body) and she presses Send. Already-emailed pages: localStorage `ss-announced`.
 - Progress box shows only bars per text ("N of TOTAL studied" / "completed"); the earlier
   reading-cycles and past-readings features were removed at the owner's request (Nov 2026).
   `favs: {n: {t, num}}` = ♥ favourite shlokas (heart under each ribbon; matched back like the
