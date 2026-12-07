@@ -1475,11 +1475,11 @@ function mailComposer(btn, box, rows) {
         ${esc(p.title)} <span class="acct-fine">${esc(p.day)}</span></label></li>`).join('')}</ul>
       <label class="acct-fine">Send from (Gmail address, or its account number - 0, 1, 2…): <input type="text" class="acct-mail-from" size="30"></label><br>
       <button type="button" class="acct-secondary acct-mail-go">Open the email in Gmail (${emails.length} reader${emails.length === 1 ? '' : 's'} in BCC)</button>
-      <button type="button" class="acct-link acct-mail-clear">Clear the list (without emailing)</button>
+      <br><button type="button" class="acct-secondary acct-mail-clear">I've sent the email - clear the list</button>
       <p class="acct-fine">Gmail opens a draft in a new tab; check it, then press Send. The address above must be signed in to Gmail in this browser (add it with “Add another account” in Gmail if needed).</p>`;
     const from = box.querySelector('.acct-mail-from');
     try { from.value = localStorage.getItem('ss-mail-from') || auth.currentUser?.email || ''; } catch { from.value = auth.currentUser?.email || ''; }
-    // "Clear the list": count every listed page as done, without opening Gmail.
+    // After sending: count every listed page as done (cleared on every device).
     box.querySelector('.acct-mail-clear').addEventListener('click', () => {
       sent = [...new Set([...sent, ...pages.map(p => p.url)])].slice(-200);
       try { localStorage.setItem('ss-announced', JSON.stringify(sent)); } catch {}
@@ -1497,10 +1497,7 @@ function mailComposer(btn, box, rows) {
       const url = 'https://mail.google.com/mail/' + (sender ? 'u/' + (/^\d+$/.test(sender) ? sender : encodeURIComponent(sender)) + '/' : '') + '?' + (sender && !/^\d+$/.test(sender) ? 'authuser=' + encodeURIComponent(sender) + '&' : '') + 'view=cm&fs=1&bcc=' + encodeURIComponent(emails.join(','))
         + '&su=' + encodeURIComponent(su) + '&body=' + encodeURIComponent(body);
       window.open(url, '_blank', 'noopener');
-      sent = [...new Set([...sent, ...picked.map(p => p.url)])].slice(-200);
-      try { localStorage.setItem('ss-announced', JSON.stringify(sent)); } catch {}
-      setDoc(aref, { urls: sent, updated: serverTimestamp() }).catch(() => {});
-      box.innerHTML = '<p class="acct-fine">Done - these pages are cleared from the list. New pages will appear here once they are added.</p>';
+      // The list stays until she presses "I've sent the email - clear the list".
     });
   });
 }
