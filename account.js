@@ -1475,9 +1475,17 @@ function mailComposer(btn, box, rows) {
         ${esc(p.title)} <span class="acct-fine">${esc(p.day)}</span></label></li>`).join('')}</ul>
       <label class="acct-fine">Send from (Gmail address, or its account number - 0, 1, 2…): <input type="text" class="acct-mail-from" size="30"></label><br>
       <button type="button" class="acct-secondary acct-mail-go">Open the email in Gmail (${emails.length} reader${emails.length === 1 ? '' : 's'} in BCC)</button>
+      <button type="button" class="acct-link acct-mail-clear">Clear the list (without emailing)</button>
       <p class="acct-fine">Gmail opens a draft in a new tab; check it, then press Send. The address above must be signed in to Gmail in this browser (add it with “Add another account” in Gmail if needed).</p>`;
     const from = box.querySelector('.acct-mail-from');
     try { from.value = localStorage.getItem('ss-mail-from') || auth.currentUser?.email || ''; } catch { from.value = auth.currentUser?.email || ''; }
+    // "Clear the list": count every listed page as done, without opening Gmail.
+    box.querySelector('.acct-mail-clear').addEventListener('click', () => {
+      sent = [...new Set([...sent, ...pages.map(p => p.url)])].slice(-200);
+      try { localStorage.setItem('ss-announced', JSON.stringify(sent)); } catch {}
+      setDoc(aref, { urls: sent, updated: serverTimestamp() }).catch(() => {});
+      box.innerHTML = '<p class="acct-fine">List cleared. New pages will appear here once they are added.</p>';
+    });
     box.querySelector('.acct-mail-go').addEventListener('click', () => {
       const picked = [...box.querySelectorAll('input:checked')].map(c => pages[+c.dataset.i]);
       if (!picked.length) { alert('Tick at least one page.'); return; }
