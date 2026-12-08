@@ -1394,3 +1394,9 @@ html.owner-only-page:not(.ss-themes) main.content::before { content: "This page 
   .side-nav { display: none !important; }
   .chapter-nav-top { display: flex !important; }
 }
+@media (pointer: coarse) and (min-width: 700px), (hover: none) and (min-width: 700px) {
+  :root { --content-width: 96vw; }
+  .home, .content, .preamble, .chapter-nav, .chapter-nav-top, .study-bar, .my-notes, .continue-box { max-width: 96vw !important; }
+  .home-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .chapter-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+}
