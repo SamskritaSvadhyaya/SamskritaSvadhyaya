@@ -1400,3 +1400,9 @@ html.owner-only-page:not(.ss-themes) main.content::before { content: "This page 
   .home-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
   .chapter-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 }
+
+/* Header buttons wrap onto a second line when they don't fit (tablets with many owner buttons),
+   so the page never becomes wider than the screen. */
+.nav-inner { flex-wrap: wrap; }
+.controls { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+html, body { overflow-x: clip; }
