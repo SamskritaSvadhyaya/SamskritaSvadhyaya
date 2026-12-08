@@ -1385,3 +1385,12 @@ html.owner-only-page:not(.ss-themes) main.content::before { content: "This page 
 .acct-admin-panel[open] > summary { border-bottom: 1px solid var(--rule, rgba(0,0,0,.15)); margin-bottom: .8rem; }
 .acct-admin-body { display: grid; gap: .9rem; padding-bottom: .9rem; }
 .acct-admin-body .acct-section { margin: 0; }
+
+/* Tablets (touch screens wider than a phone): use the full width instead of a narrow column,
+   and keep the Previous / Next row at the top instead of side arrows in the margins. */
+@media (pointer: coarse) and (min-width: 700px) {
+  :root { --content-width: 94vw; }
+  main.account.tracker { max-width: 96vw; }
+  .side-nav { display: none !important; }
+  .chapter-nav-top { display: flex !important; }
+}
