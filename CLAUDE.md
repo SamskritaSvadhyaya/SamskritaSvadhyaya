@@ -211,6 +211,9 @@ account; Authentication: Email/Password + Google; Firestore, lite SDK 11.10.0 fr
   (subscribers in BCC, links in the body) and she presses Send. Emailed pages are cleared from the list: Firestore `config/announced {urls}` (owner-only rule) + localStorage `ss-announced`.
 - Progress box shows only bars per text ("N of TOTAL studied" / "completed"); the earlier
   reading-cycles and past-readings features were removed at the owner's request (Nov 2026).
+  For study members, a text in their tracker counts only the tracker's LATEST cycle everywhere: Account bars
+  and heading total, and the index pages' "Your progress: N of M studied · Cycle C" line + card ✓ (account.js
+  markIndex, trackerSlot); others (and texts not in the tracker) use the all-time `studied` flags.
   `favs: {n: {t, num}}` = ♥ favourite shlokas (heart under each ribbon; matched back like the
   ribbon; listed on the Account page under "♥ Favourite shlokas", ♥ on chapter cards).
   Page docs are AT the rules' 12-field limit (12 used incl. favs) — raise it in firestore.rules

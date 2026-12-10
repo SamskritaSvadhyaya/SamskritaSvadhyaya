@@ -195,6 +195,17 @@ function checkStudier() {
   return studierCheck;
 }
 
+// The study-tracker row of a chapter page: { key: tracker tab, id: row id }, or null.
+function trackerSlot(path) {
+  const p = path.replace(/\/$/, '');
+  let m;
+  if (/^thestoryofhanuman\/(kishkindhakanda|sundarakanda|yudhdhakanda)\/sarga-\d+$/.test(p)) return { key: 'sundarakanda', id: p };
+  if (/^narayaneeyam\/dashaka-\d+$/.test(p)) return { key: 'narayaneeyam', id: p };
+  if (/^shrimad-bhagavatam-canto-10\/book-[12]\/ch-\d+$/.test(p)) return { key: 'bhagavatam', id: p };
+  if ((m = p.match(/^bhagavad-geeta\/(ch-\d+)$/))) return { key: 'geeta', id: 'geeta/' + m[1] };
+  return null;
+}
+
 // ---------------------------------------------------------------- chapter pages
 function readingPage(user) {
   const bar = UI.studyBar;
@@ -247,15 +258,7 @@ function readingPage(user) {
 
   // Study members: "Mark as studied" fills in this chapter's row in their own study tracker
   // (latest cycle, today's date) and starts fresh with each new cycle.
-  const slot = (() => {
-    const p = PATH.replace(/\/$/, '');
-    let m;
-    if (/^thestoryofhanuman\/(kishkindhakanda|sundarakanda|yudhdhakanda)\/sarga-\d+$/.test(p)) return { key: 'sundarakanda', id: p };
-    if (/^narayaneeyam\/dashaka-\d+$/.test(p)) return { key: 'narayaneeyam', id: p };
-    if (/^shrimad-bhagavatam-canto-10\/book-[12]\/ch-\d+$/.test(p)) return { key: 'bhagavatam', id: p };
-    if ((m = p.match(/^bhagavad-geeta\/(ch-\d+)$/))) return { key: 'geeta', id: 'geeta/' + m[1] };
-    return null;
-  })();
+  const slot = trackerSlot(PATH);
   let trk = null;                                  // { key, cell, cycle, value } once loaded
   // After a tick: if every chapter of that tab now has a mark in this cycle, start the next one
   // (the tab's chapter list comes from the tracker page's data).
@@ -945,19 +948,31 @@ async function markIndex(user) {
   if (!cards.length) return;
   const snap = await getDocs(collection(db, 'users', user.uid, 'pages'));
   const byPath = new Map(snap.docs.map(d => [d.data().path, d.data()]));
+  // Study members whose tracker has this text: ✓ and the count follow the tracker's LATEST
+  // cycle (like the Account page), so they start again from 0 with each new cycle.
+  let cur = null;                                  // { cells, cycle } when the tracker applies
+  const slots = cards.map(a => trackerSlot(UI.pathOf(a.href)));
+  const key = slots.find(Boolean)?.key;
+  if (key && await checkStudier().catch(() => false)) {
+    const tr = ((await getDoc(userRef(user.uid))).data()?.tracker || {})[key];
+    const ids = new Set(slots.filter(Boolean).map(s => s.id));
+    const cells = tr?.cells || {};
+    if (Object.keys(cells).some(c => ids.has(c.slice(0, c.lastIndexOf('~')))))
+      cur = { cells, cycle: Math.max(1, +tr.cycles || 1) };
+  }
   let studied = 0;
-  for (const a of cards) {
+  cards.forEach((a, i) => {
     const p = UI.pathOf(a.href);
-    const d = byPath.get(p);
-    if (!d) continue;
-    if (d.studied) studied++;
-    const marks = [d.studied && '<span title="Studied">✓</span>', d.bookmarked && '<span title="Bookmarked">★</span>', (d.note || hasVerseNotes(d)) && '<span title="You have notes here">✎</span>',
+    const d = byPath.get(p) || {};
+    const done = cur && slots[i] ? !!cur.cells[`${slots[i].id}~${cur.cycle}`] : !!d.studied;
+    if (done) studied++;
+    const marks = [done && `<span title="${cur && slots[i] ? `Studied in cycle ${cur.cycle}` : 'Studied'}">✓</span>`, d.bookmarked && '<span title="Bookmarked">★</span>', (d.note || hasVerseNotes(d)) && '<span title="You have notes here">✎</span>',
       Object.keys(d.favs || {}).length && '<span title="Favourite shlokas here">♥</span>'].filter(Boolean);
     if (marks.length) a.insertAdjacentHTML('beforeend', `<span class="card-marks">${marks.join('')}</span>`);
-  }
+  });
   const grid = document.querySelector('.chapter-grid');
   if (grid) grid.insertAdjacentHTML('beforebegin',
-    `<p class="index-progress">Your progress: <strong>${studied}</strong> of ${cards.length} studied</p>`);
+    `<p class="index-progress">Your progress: <strong>${studied}</strong> of ${cards.length} studied${cur ? ` · Cycle ${cur.cycle}` : ''}</p>`);
 }
 
 // "shloka 10.4.19", or the opening words for texts without shloka numbers.
@@ -1253,7 +1268,7 @@ function accountPage() {
                 <ul class="acct-list acct-notes"><li>${shortLink(p)}${favList(p)}</li></ul></div>`).join('')}</div>`).join('');
         })()}</section>` : ''}
 
-      <section class="acct-section"><h2>✓ Progress <span class="acct-count">${studied.length} studied</span></h2>
+      <section class="acct-section"><h2>✓ Progress <span class="acct-count">${[...groups.values()].reduce((s, g) => s + g.n, 0)} studied</span></h2>
         ${groups.size ? `<ul class="acct-progress-list">${[...groups.values()].map(progressItem).join('')}</ul>`
           : '<p class="acct-empty">Nothing marked yet. Use “○ Mark as studied” at the top of a chapter when you finish it.</p>'}</section>
 
