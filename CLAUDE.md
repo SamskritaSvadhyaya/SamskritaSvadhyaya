@@ -72,6 +72,7 @@ Static site of Sanskrit texts, published with GitHub Pages.
   was made. NEW chapters only with the tick-box "Also add new chapters" (env SS_ALLOW_NEW; otherwise it sets
   SS_NO_NEW_CHAPTERS, which import-drive.py and update-website.py's Raghuvamsha rule obey), never from a
   doc without any ॥ (empty BG-N docs; Google's export may write it as `&#2405;`, so the check unescapes),
+  study docs of other Bhagavatam Cantos ("SB-N.M ...", N != 10, folder "Shrimad Bhagavatam Cantos 1 - 12") are ignored entirely (OTHER_CANTO),
   and only from a Drive folder that already holds a page's doc (notes and stray copies elsewhere never
   become chapters; the check lists these as "Possible NEW chapters").
   Skipped docs are not recorded, so they are checked again next time. Keep drive-sync.json committed.

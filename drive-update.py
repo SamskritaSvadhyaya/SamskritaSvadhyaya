@@ -33,6 +33,9 @@ STATE = ROOT / "drive-sync.json"
 API = "https://www.googleapis.com/drive/v3"
 # Website pages that are not chapters (no shlokas, not in texts.json): always handled.
 SPECIAL = re.compile(r"(Geeta\s+)?Themes$|Disclaimer\s+and\s+Credits$", re.I)
+# Bhagavatam study docs of the Cantos that are not on the website ("SB-1.1 ...", "SB-12.13 ...";
+# they share a Drive folder with Canto 10): never pages, so left out of the check entirely.
+OTHER_CANTO = re.compile(r"\s*SB\s*-\s*(?!10\s*\.)\d+\s*\.\s*\d+\b")
 
 spec = importlib.util.spec_from_file_location("updater", ROOT / "update-website.py")
 uw = importlib.util.module_from_spec(spec)
@@ -131,6 +134,8 @@ def main():
                 print("   " + path)
     todo = []
     for d in docs:
+        if d["id"] not in synced and OTHER_CANTO.match(d["name"]):
+            continue
         seen = state.get(d["id"]) or synced.get(d["id"])
         if not seen or norm(d["modifiedTime"]) > norm(seen):
             todo.append(d)
