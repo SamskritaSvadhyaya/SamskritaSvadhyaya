@@ -35,7 +35,8 @@ ROOT = Path(__file__).resolve().parent
 MANIFEST = ROOT / "texts.json"
 DEV = str.maketrans("0123456789", "०१२३४५६७८९")
 
-_SB = r"श्रीमद्भागवतमहापुराणम्\s*Ch\.?\s*(\d+)\b.*"
+# Canto 10 docs: old name "श्रीमद्भागवतमहापुराणम् Ch.N" or new name "SB-10.N <English title>"
+_SB = r"(?:श्रीमद्भागवतमहापुराणम्\s*Ch\.?\s*|SB\s*-\s*10\s*\.\s*)(\d+)\b.*"
 PATTERNS = [
     # (regex on doc title, parent, work, slug prefix, English unit, Sanskrit unit,
     #  name from title?, (lowest, highest) chapter number for this work)
@@ -43,7 +44,7 @@ PATTERNS = [
     (r"Sundarakanda\s+Sarga\s+(\d+)\b.*", "thestoryofhanuman", "sundarakanda", "sarga", "Sarga", "सर्गः", False, (1, 68)),
     (r"KK\s*-\s*Sarga\s+(\d+)\b.*", "thestoryofhanuman", "kishkindhakanda", "sarga", "Sarga", "सर्गः", False, (1, 67)),
     (r"Yu[dh]+akanda\s*-?\s*Sarga\s+(\d+)\b.*", "thestoryofhanuman", "yudhdhakanda", "sarga", "Sarga", "सर्गः", False, (1, 128)),
-    # Shrimad Bhagavatam Canto 10 docs: "श्रीमद्भागवतमहापुराणम् Ch.N".
+    # Shrimad Bhagavatam Canto 10 docs: "श्रीमद्भागवतमहापुराणम् Ch.N" or "SB-10.N <title>".
     # Book 1 (पूर्वार्धः) is chapters 1–49, Book 2 (उत्तरार्धः) chapters 50–90.
     (_SB, "shrimad-bhagavatam-canto-10", "book-1", "ch", "Chapter", "अध्यायः", False, (1, 49)),
     (_SB, "shrimad-bhagavatam-canto-10", "book-2", "ch", "Chapter", "अध्यायः", False, (50, 90)),

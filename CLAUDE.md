@@ -25,7 +25,7 @@ Static site of Sanskrit texts, published with GitHub Pages.
   (text), `thestoryofhanuman` (parent: Kishkindhakanda/Sundarakanda/Yuddhakanda sargas (Yuddhakanda keeps the URL slug `yudhdhakanda` - its old spelling - so links, bookmarks and notes keep working)),
   `shrimad-bhagavatam-canto-10` (parent: `book-1` पूर्वार्धः ch-1–49, `book-2` उत्तरार्धः
   ch-50–90; Drive folders "Book1 - …" / "Book2 - …" under "Shrimad Bhagavatam Canto 10", docs
-  "श्रीमद्भागवतमहापुराणम् Ch.N"), `narayaneeyam` (work), `eclectic-collection` (work), `bhagavad-geeta` (work, `ch-N`).
+  "श्रीमद्भागवतमहापुराणम् Ch.N", being renamed to "SB-10.N <English title>" like the other Cantos; import-drive.py accepts both), `narayaneeyam` (work), `eclectic-collection` (work), `bhagavad-geeta` (work, `ch-N`).
 - `ramayana/` — redirect-only stubs (one per page) sending old `/ramayana/...` links to
   `/thestoryofhanuman/...` (renamed 2026-11-01). Not built by `build.py`; if pages are added under
   `thestoryofhanuman/`, no stub is needed.
