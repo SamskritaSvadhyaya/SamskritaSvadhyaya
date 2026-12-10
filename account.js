@@ -1613,15 +1613,24 @@ function trackerPage() {
       return setDoc(userRef(user.uid), { tracker: { [k]: { cells: { [cell]: value }, ...(next ? { cycles: c + 1 } : {}) } } }, { merge: true });
     };
 
+    // A tab that groups several trackers (the Bhagavatam's Cantos) opens on the one used last.
+    const lastIn = tab => {
+      let k = null; try { k = localStorage.getItem('ss-tracker-sub-' + tab); } catch {}
+      const i = texts.findIndex(x => x.tab === tab && x.key === k);
+      return i >= 0 ? i : texts.findIndex(x => x.tab === tab);
+    };
     function render() {
       const t = texts[active];
+      if (t.tab) try { localStorage.setItem('ss-tracker-sub-' + t.tab, t.key); } catch {}
       const d = data(t.key);
       const cyc = [];
       for (let c = d.cycles; c >= 1; c--) cyc.push(c);              // newest first, like the sheet
       const doneIn = c => t.rows.filter(r => d.cells[`${r.id}~${c}`]).length;
       root.innerHTML = `
-        <div class="note-tabs tr-tabs" role="tablist">${texts.map((x, i) =>
-          `<button type="button" class="note-tab" role="tab" aria-selected="${i === active}" data-i="${i}">${esc(x.title)}</button>`).join('')}</div>
+        <div class="note-tabs tr-tabs" role="tablist">${texts.map((x, i) => [x, i]).filter(([x, i]) => !x.tab || texts.findIndex(y => y.tab === x.tab) === i).map(([x, i]) =>
+          `<button type="button" class="note-tab" role="tab" aria-selected="${x.tab ? x.tab === t.tab : i === active}" data-i="${x.tab && x.tab === t.tab ? active : (x.tab ? lastIn(x.tab) : i)}">${esc(x.tab || x.title)}</button>`).join('')}</div>
+        ${t.tab ? `<div class="tr-subtabs" role="tablist">${texts.map((x, i) => x.tab === t.tab
+          ? `<button type="button" class="tr-subtab" role="tab" aria-selected="${i === active}" data-i="${i}">${esc(x.title)}</button>` : '').join('')}</div>` : ''}
         <div class="tr-actions">
           <button type="button" class="acct-secondary tr-new">+ New cycle</button>
           <button type="button" class="acct-link tr-set">Set number of cycles</button>
@@ -1630,8 +1639,7 @@ function trackerPage() {
         <div class="tr-scroll"><table class="tr-table">
           <thead><tr><th class="tr-no">No.</th><th class="tr-name">Name</th><th class="tr-sh">Shlokas</th>
             ${cyc.map(c => `<th class="tr-cyc">Cycle ${c}<span>${doneIn(c)} / ${t.rows.length}</span></th>`).join('')}</tr></thead>
-          <tbody>${t.rows.map((r, i) => `${r.group && r.group !== t.rows[i - 1]?.group
-              ? `<tr class="tr-group"><th colspan="${3 + cyc.length}">${esc(r.group)}</th></tr>` : ''}<tr><td class="tr-no">${esc(r.no)}</td>
+          <tbody>${t.rows.map(r => `<tr><td class="tr-no">${esc(r.no)}</td>
             <td class="tr-name">${r.nolink ? esc(r.name) : `<a href="${esc(BASE + (r.href || r.id) + '/')}">${esc(r.name)}</a>`}</td><td class="tr-sh">${esc(String(r.shlokas))}</td>
             ${cyc.map(c => { const v = d.cells[`${r.id}~${c}`] || '';
               return `<td class="tr-cell${v ? ' is-done' : ''}"><button type="button" data-cell="${esc(r.id)}~${c}" title="${v ? 'Done ' + esc(nice(v)) + ' — click to change' : 'Mark done'}">${v ? '✓ ' + esc(nice(v)) : '·'}</button></td>`; }).join('')}
@@ -1642,14 +1650,14 @@ function trackerPage() {
           <button type="button" class="acct-link acct-danger tr-ed-clear">Clear</button>
           <button type="button" class="acct-link tr-ed-close">Close</button></div>`;
 
-      root.querySelectorAll('.tr-tabs .note-tab').forEach(b => b.addEventListener('click', () => {
+      root.querySelectorAll('.tr-tabs .note-tab, .tr-subtabs .tr-subtab').forEach(b => b.addEventListener('click', () => {
         active = +b.dataset.i; try { localStorage.setItem('ss-tracker-tab', texts[active].key); } catch {}
         render();
       }));
       // "+ New cycle" asks on the page itself (no browser pop-up, which some browsers block).
       root.querySelector('.tr-new').addEventListener('click', () => {
         const bar = root.querySelector('.tr-actions');
-        bar.innerHTML = `<span class="tr-ask">Start cycle ${d.cycles + 1} of ${esc(t.title)}?</span>
+        bar.innerHTML = `<span class="tr-ask">Start cycle ${d.cycles + 1} of ${esc(t.tab ? t.tab + ' ' + t.title : t.title)}?</span>
           <button type="button" class="acct-secondary tr-yes">Start cycle ${d.cycles + 1}</button>
           <button type="button" class="acct-link tr-no">Cancel</button> <span class="tr-err" aria-live="polite"></span>`;
         bar.querySelector('.tr-no').addEventListener('click', render);
@@ -1670,7 +1678,7 @@ function trackerPage() {
       // reading), optionally marking every chapter "Done" in the earlier cycles (empty cells only).
       root.querySelector('.tr-set').addEventListener('click', () => {
         const bar = root.querySelector('.tr-actions');
-        bar.innerHTML = `<label class="tr-ask">Number of cycles for ${esc(t.title)}:
+        bar.innerHTML = `<label class="tr-ask">Number of cycles for ${esc(t.tab ? t.tab + ' ' + t.title : t.title)}:
             <input type="number" class="tr-n" min="1" max="50" value="${d.cycles}"></label>
           <label class="tr-ask tr-fill-label"><input type="checkbox" class="tr-fill">
             <span class="tr-fill-text"></span></label>
