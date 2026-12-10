@@ -819,11 +819,23 @@ def tracker_tag():
     if nar:
         texts.append({"key": "narayaneeyam", "title": "Narayaneeyam",
                       "rows": rows("narayaneeyam", nar["chapters"], lambda c: str(c["n"]))})
+    # Shrimad Bhagavatam: the Mahatmya and Cantos 1-9, 11, 12 are tracker-only rows (the owner's study
+    # docs, not on the site yet; list from _tracker_bhagavatam.json = [canto (0 = Mahatmya), chapter,
+    # title, shlokas]); Canto 10 rows are the site's pages (row ids = page paths, as saved before).
     b1, b2 = work("shrimad-bhagavatam-canto-10", "book-1"), work("shrimad-bhagavatam-canto-10", "book-2")
-    if b1 or b2:
+    sb_file = ROOT / "_tracker_bhagavatam.json"
+    sb = json.loads(sb_file.read_text(encoding="utf-8")) if sb_file.exists() else []
+    if b1 or b2 or sb:
+        def sb_rows(canto):
+            group = "Bhagavata Mahatmya" if canto == 0 else f"Canto {canto}"
+            return [{"id": f"sb/{b}.{c}", "no": f"M {c}" if b == 0 else f"{b}.{c}", "name": t, "shlokas": k,
+                     "nolink": True, "group": group} for b, c, t, k in sb if b == canto]
+        c10 = ((rows("shrimad-bhagavatam-canto-10/book-1", b1["chapters"], lambda c: f"10.{c['n']}") if b1 else [])
+               + (rows("shrimad-bhagavatam-canto-10/book-2", b2["chapters"], lambda c: f"10.{c['n']}") if b2 else []))
+        for r in c10:
+            r["group"] = "Canto 10"
         texts.append({"key": "bhagavatam", "title": "Shrimad Bhagavatam",
-                      "rows": (rows("shrimad-bhagavatam-canto-10/book-1", b1["chapters"], lambda c: str(c["n"])) if b1 else [])
-                      + (rows("shrimad-bhagavatam-canto-10/book-2", b2["chapters"], lambda c: str(c["n"])) if b2 else [])})
+                      "rows": [r for n in range(10) for r in sb_rows(n)] + c10 + sb_rows(11) + sb_rows(12)})
     # Bhagavad Geeta: tracked here only (not on the website, so no links). Names as in the
     # owner's sheet; shloka counts are the standard ones (700 in all).
     geeta = [("Arjuna Vishad Yoga", 47), ("Sankhya Yoga", 72), ("Karma Yoga", 43),

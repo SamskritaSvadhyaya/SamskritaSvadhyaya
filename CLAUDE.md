@@ -234,6 +234,11 @@ account; Authentication: Email/Password + Google; Firestore, lite SDK 11.10.0 fr
   rows from tracker_tag; chapters link once on the site). The Geeta tab shows "Bhagavad Gita: The
   Essence" (folded) from `_tracker_geeta_essence.html` = Drive PDF "Bhagavad_Gita_Essence_Summary.pdf"
   word for word. Note: anything in tracker/index.html is readable in the public repo.
+  The Shrimad Bhagavatam tab covers the WHOLE Bhagavatam (2026-12-10, owner's request), with a heading row per
+  part (row `group`): Mahatmya ("M 1"-"M 6") and Cantos 1-9, 11, 12 are tracker-only rows (ids `sb/<canto>.<ch>`,
+  canto 0 = Mahatmya, no link) from `_tracker_bhagavatam.json` ([canto, ch, title, shlokas], made from the Bhagavata
+  project's study-doc titles); Canto 10 rows ("10.N") are the site pages (ids = page paths, unchanged). If another
+  Canto goes on the site, switch its rows to page paths (and move the saved `sb/..` cells over).
   The header "Tracker" button shows only in the owner's browser (localStorage `ss-owner`).
   **Study members**: the tracker, its header button and the cycle-aware "Mark as studied" are for
   the owner AND the study members the owner lists on the Account page ("Study members" box under

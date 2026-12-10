@@ -1630,7 +1630,8 @@ function trackerPage() {
         <div class="tr-scroll"><table class="tr-table">
           <thead><tr><th class="tr-no">No.</th><th class="tr-name">Name</th><th class="tr-sh">Shlokas</th>
             ${cyc.map(c => `<th class="tr-cyc">Cycle ${c}<span>${doneIn(c)} / ${t.rows.length}</span></th>`).join('')}</tr></thead>
-          <tbody>${t.rows.map(r => `<tr><td class="tr-no">${esc(r.no)}</td>
+          <tbody>${t.rows.map((r, i) => `${r.group && r.group !== t.rows[i - 1]?.group
+              ? `<tr class="tr-group"><th colspan="${3 + cyc.length}">${esc(r.group)}</th></tr>` : ''}<tr><td class="tr-no">${esc(r.no)}</td>
             <td class="tr-name">${r.nolink ? esc(r.name) : `<a href="${esc(BASE + (r.href || r.id) + '/')}">${esc(r.name)}</a>`}</td><td class="tr-sh">${esc(String(r.shlokas))}</td>
             ${cyc.map(c => { const v = d.cells[`${r.id}~${c}`] || '';
               return `<td class="tr-cell${v ? ' is-done' : ''}"><button type="button" data-cell="${esc(r.id)}~${c}" title="${v ? 'Done ' + esc(nice(v)) + ' — click to change' : 'Mark done'}">${v ? '✓ ' + esc(nice(v)) : '·'}</button></td>`; }).join('')}
