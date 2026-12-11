@@ -35,7 +35,7 @@ API = "https://www.googleapis.com/drive/v3"
 SPECIAL = re.compile(r"(Geeta\s+)?Themes$|Disclaimer\s+and\s+Credits$", re.I)
 # Bhagavatam study docs of the Cantos that are not on the website ("SB-1.1 ...", "SB-12.13 ...";
 # they share a Drive folder with Canto 10): never pages, so left out of the check entirely.
-OTHER_CANTO = re.compile(r"\s*SB\s*-\s*(?!10\s*\.)\d+\s*\.\s*\d+\b")
+OTHER_CANTO = re.compile(r"\s*SB\s*-\s*(?:(?!10\s*\.)\d+|Mahatmya)\s*\.\s*\d+\b")
 
 spec = importlib.util.spec_from_file_location("updater", ROOT / "update-website.py")
 uw = importlib.util.module_from_spec(spec)
