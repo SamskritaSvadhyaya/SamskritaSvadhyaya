@@ -1776,6 +1776,24 @@
   },
   {
     "type": "work",
+    "slug": "shrimad-bhagavatam-mahatmya",
+    "chapters": [
+      {
+        "slug": "ch-5",
+        "title": "Chapter 5",
+        "title_sa": "अध्यायः ५",
+        "n": 5,
+        "subject": "Dhundhukari becomes a ghost and is freed by Gokarna's exposition of Shrimad Bhagavatam in seven days",
+        "doc": "1-9PSCCNlnXeTBYDsSPuToWUS_ON13jE817pybvbjF3Y",
+        "synced": "2026-12-11T07:00:16Z"
+      }
+    ],
+    "title": "Shrimad Bhagavatam — Mahatmya",
+    "title_sa": "श्रीमद्भागवतमाहात्म्यम्",
+    "subtitle": ""
+  },
+  {
+    "type": "work",
     "slug": "shrimad-bhagavatam-canto-1",
     "chapters": [
       {

@@ -219,7 +219,7 @@
   } catch {}
 
   // ---- Header "Go to shloka": text -> chapter -> shloka ----
-  const VERSES_VERSION = '8ef65eff8a';
+  const VERSES_VERSION = '5072725f07';
   (() => {
     const controls = document.querySelector('.controls');
     const header = document.querySelector('.site-header');
@@ -330,7 +330,7 @@
   // the account page or for readers who have signed in on this device before.
   const AUTH_FLAG = 'ss-signed-in';
   // Bump when account.js changes so browsers fetch the new copy instead of a cached one.
-  const ACCOUNT_JS_VERSION = 'e0f7eb9d71';
+  const ACCOUNT_JS_VERSION = '3f6f4022cf';
   const scriptEl = document.currentScript || document.querySelector('script[src$="script.js"]');
   const base = scriptEl.src.replace(/script\.js(\?.*)?$/, '');
   const pathOf = url => {

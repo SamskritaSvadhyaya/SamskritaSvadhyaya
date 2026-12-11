@@ -50,6 +50,8 @@ PATTERNS = [
     (_SB, "shrimad-bhagavatam-canto-10", "book-2", "ch", "Chapter", "अध्यायः", False, (50, 90)),
     # Shrimad Bhagavatam Canto 1 study docs: "SB-1.N <English title>" (the title becomes the description).
     (r"SB\s*-\s*1\s*\.\s*(\d+)\s*(.*)", None, "shrimad-bhagavatam-canto-1", "ch", "Chapter", "अध्यायः", True, (1, 19)),
+    # Bhagavata Mahatmya study docs: "SB-Mahatmya.N <English title>" (the title becomes the description).
+    (r"SB\s*-\s*Mahatmya\s*\.\s*(\d+)\s*(.*)", None, "shrimad-bhagavatam-mahatmya", "ch", "Chapter", "अध्यायः", True, (1, 6)),
     # Bhagavad Geeta docs: "BG-12 Bhakti Yoga" (the yoga's name becomes the description).
     (r"BG\s*-\s*(\d+)\s*(.*)", None, "bhagavad-geeta", "ch", "Chapter", "अध्यायः", True, (1, 18)),
 ]

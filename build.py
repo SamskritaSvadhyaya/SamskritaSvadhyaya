@@ -429,7 +429,7 @@ GROUPS = {
     "shrimad-bhagavatam": {
         "title": "Shrimad Bhagavatam",
         "title_sa": "श्रीमद्भागवतमहापुराणम्",
-        "members": ["shrimad-bhagavatam-canto-1", "shrimad-bhagavatam-canto-10"],
+        "members": ["shrimad-bhagavatam-mahatmya", "shrimad-bhagavatam-canto-1", "shrimad-bhagavatam-canto-10"],
     },
 }
 
@@ -632,7 +632,7 @@ UNITS = {"sarga": "sargas", "dashaka": "dashakas", "ch": "chapters"}
 
 
 PROGRESS_RE = re.compile(r"\s*<!-- progress -->.*?<!-- /progress -->", re.S)
-WORK_TOTALS = {"bhagavad-geeta": 18, "shrimad-bhagavatam-canto-1": 19}                   # works still being added chapter by chapter
+WORK_TOTALS = {"bhagavad-geeta": 18, "shrimad-bhagavatam-mahatmya": 6, "shrimad-bhagavatam-canto-1": 19}                   # works still being added chapter by chapter
 
 
 def progress_notes():
@@ -891,10 +891,11 @@ def tracker_tag():
         r = [{"id": f"sb/{b}.{c}", "no": f"M {c}" if b == 0 else f"{b}.{c}", "name": t, "shlokas": k, "nolink": True}
              for b, c, t, k in sb if b == canto]
         for x in r:   # a chapter that is on the site links to its page (row id stays "sb/<canto>.<ch>")
-            page = f"shrimad-bhagavatam-canto-{canto}/ch-{x['id'].split('.')[-1]}"
-            if canto and (ROOT / page / "index.html").exists():
+            work_slug = f"shrimad-bhagavatam-canto-{canto}" if canto else "shrimad-bhagavatam-mahatmya"
+            page = f"{work_slug}/ch-{x['id'].split('.')[-1]}"
+            if (ROOT / page / "index.html").exists():
                 x.update(nolink=False, href=page)
-                on_site = find_entry(entries, f"shrimad-bhagavatam-canto-{canto}") or {}
+                on_site = find_entry(entries, work_slug) or {}
                 ch = next((c for c in on_site.get("chapters", []) if c["slug"] == page.split("/")[-1]), None)
                 if ch and ch.get("subject"):
                     x["name"] = ch["subject"]

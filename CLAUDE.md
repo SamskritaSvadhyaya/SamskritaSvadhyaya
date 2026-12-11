@@ -33,6 +33,10 @@ Static site of Sanskrit texts, published with GitHub Pages.
   adds new SB-1.N chapters (OTHER_CANTO skips docs not yet on the site) but does update chapters already on it.
   Before publishing, the owner wanted Goswami's (Gita Press, copyrighted) simple meanings replaced by her own -
   she chose to publish 1.1 while still revising some; offer the comparison check, don't block.
+  `shrimad-bhagavatam-mahatmya` (work, `ch-N` 1-6, added 2026-12-11 with ch-5 at the owner's request; listed just before
+  Canto 1, in the "Shrimad Bhagavatam" home folder): docs "SB-Mahatmya.N <title>" (folder "Mahatmya" under "Shrimad
+  Bhagavatam Cantos 1 - 12"); same rules as Canto 1 (add a chapter by hand when she says; phone button only updates
+  chapters already on the site). Tracker rows keep ids `sb/0.N` (key `sb-mahatmya`); trackerSlot and the Account page map them.
 - **Home-page folder "Shrimad Bhagavatam"** (owner's request 2026-12-10): build.py `GROUPS` puts Canto 1 and Canto 10
   under one home tile -> landing page `shrimad-bhagavatam/` (built by `build.py home`, in the sitemap via seo.py). The
   Cantos stay top-level texts.json entries with their OWN addresses (notes, tracker, links unchanged); only their

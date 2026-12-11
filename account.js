@@ -204,6 +204,7 @@ function trackerSlot(path) {
   if (/^shrimad-bhagavatam-canto-10\/book-[12]\/ch-\d+$/.test(p)) return { key: 'bhagavatam', id: p };
   // other Cantos on the site: their tracker rows keep the ids "sb/<canto>.<ch>"
   if ((m = p.match(/^shrimad-bhagavatam-canto-(\d+)\/ch-(\d+)$/)) && m[1] !== '10') return { key: 'sb-' + m[1], id: `sb/${m[1]}.${m[2]}` };
+  if ((m = p.match(/^shrimad-bhagavatam-mahatmya\/ch-(\d+)$/))) return { key: 'sb-mahatmya', id: `sb/0.${m[1]}` };
   if ((m = p.match(/^bhagavad-geeta\/(ch-\d+)$/))) return { key: 'geeta', id: 'geeta/' + m[1] };
   return null;
 }
@@ -1205,12 +1206,12 @@ function accountPage() {
       for (const [cell, v] of Object.entries(t?.cells || {})) {
         const i = cell.lastIndexOf('~');
         if (!v || +cell.slice(i + 1) !== cycle) continue;
-        const path = cell.slice(0, i).replace(/^geeta\//, 'bhagavad-geeta/').replace(/^sb\/(\d+)\.(\d+)$/, 'shrimad-bhagavatam-canto-$1/ch-$2');
+        const path = cell.slice(0, i).replace(/^geeta\//, 'bhagavad-geeta/').replace(/^sb\/0\.(\d+)$/, 'shrimad-bhagavatam-mahatmya/ch-$1').replace(/^sb\/(\d+)\.(\d+)$/, 'shrimad-bhagavatam-canto-$1/ch-$2');
         const key = textKey({ path });
         if (totals[key]) counts[key] = (counts[key] || 0) + 1;
       }
       for (const key of new Set([...Object.keys(counts),
-        ...Object.keys(t?.cells || {}).map(c => textKey({ path: c.slice(0, c.lastIndexOf('~')).replace(/^geeta\//, 'bhagavad-geeta/').replace(/^sb\/(\d+)\.(\d+)$/, 'shrimad-bhagavatam-canto-$1/ch-$2') }))])) {
+        ...Object.keys(t?.cells || {}).map(c => textKey({ path: c.slice(0, c.lastIndexOf('~')).replace(/^geeta\//, 'bhagavad-geeta/').replace(/^sb\/0\.(\d+)$/, 'shrimad-bhagavatam-mahatmya/ch-$1').replace(/^sb\/(\d+)\.(\d+)$/, 'shrimad-bhagavatam-canto-$1/ch-$2') }))])) {
         if (!totals[key]) continue;
         const g = groups.get(key) || group(key, textName(key, { path: key + '/' }));
         g.n = Math.min(counts[key] || 0, g.total);
