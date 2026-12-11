@@ -33,6 +33,10 @@ Static site of Sanskrit texts, published with GitHub Pages.
   adds new SB-1.N chapters (OTHER_CANTO skips docs not yet on the site) but does update chapters already on it.
   Before publishing, the owner wanted Goswami's (Gita Press, copyrighted) simple meanings replaced by her own -
   she chose to publish 1.1 while still revising some; offer the comparison check, don't block.
+- **Home-page folder "Shrimad Bhagavatam"** (owner's request 2026-12-10): build.py `GROUPS` puts Canto 1 and Canto 10
+  under one home tile -> landing page `shrimad-bhagavatam/` (built by `build.py home`, in the sitemap via seo.py). The
+  Cantos stay top-level texts.json entries with their OWN addresses (notes, tracker, links unchanged); only their
+  index-page back link points to the folder (`top_crumb`). A new Canto on the site: add its slug to `members`.
 - `ramayana/` — redirect-only stubs (one per page) sending old `/ramayana/...` links to
   `/thestoryofhanuman/...` (renamed 2026-11-01). Not built by `build.py`; if pages are added under
   `thestoryofhanuman/`, no stub is needed.

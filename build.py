@@ -371,7 +371,7 @@ def build_work_index(args):
             raise SystemExit(f"No work named '{args.slug}'.")
         depth = 1
         out_dir = ROOT / args.slug
-        crumb = '    <a class="crumb" href="../">↩ All texts</a>\n'
+        crumb = top_crumb(args.slug)
 
     rel = rel_for(depth)
     chapters = sorted(work.get("chapters", []), key=lambda c: c.get("n", 0))
@@ -423,6 +423,52 @@ def build_work_index(args):
     print(f"Wrote {where}/index.html ({len(chapters)} chapter(s))")
 
 
+# Folders on the home page that hold several top-level texts. Only the home tile and a landing
+# page are added: the texts keep their own addresses (notes, bookmarks, tracker, links unchanged).
+GROUPS = {
+    "shrimad-bhagavatam": {
+        "title": "Shrimad Bhagavatam",
+        "title_sa": "श्रीमद्भागवतमहापुराणम्",
+        "members": ["shrimad-bhagavatam-canto-1", "shrimad-bhagavatam-canto-10"],
+    },
+}
+
+
+def group_of(slug):
+    return next((g for g, v in GROUPS.items() if slug in v["members"]), None)
+
+
+def top_crumb(slug):
+    """Back link of a top-level text's index page: its home-page folder, else All texts."""
+    g = group_of(slug)
+    return (f'    <a class="crumb" href="../{g}/">↩ {GROUPS[g]["title"]}</a>\n' if g
+            else '    <a class="crumb" href="../">↩ All texts</a>\n')
+
+
+def build_group_pages():
+    entries = {e["slug"]: e for e in load_manifest()}
+    for g, v in GROUPS.items():
+        cards = "\n".join(
+            """      <a class="text-card" href="../{slug}/">
+        <div class="card-emblem">ॐ</div>
+        <div class="card-body">
+          <span class="card-title-sa" lang="sa">{title_sa}</span>
+          <span class="card-title">{title}</span>
+          <span class="card-sub">{subtitle}</span>
+        </div>
+      </a>""".format(slug=m, title=entries[m].get("title", ""), title_sa=entries[m].get("title_sa", ""),
+                     subtitle=entries[m].get("subtitle", ""))
+            for m in v["members"] if m in entries)
+        hero = fill(
+            PAGE_HERO.replace('<main class="content" id="content">', '<main class="home">'),
+            BREADCRUMB='    <a class="crumb" href="../">↩ All texts</a>\n',
+            TITLE=v["title"], TITLE_SA=v["title_sa"], SUBTITLE="", SUBSEP="")
+        html = render_chrome(f'{v["title"]} — {v["title_sa"]}', v["title"], "../", hero,
+                             f'    <div class="home-grid">\n{cards}\n    </div>\n  </main>\n')
+        (ROOT / g).mkdir(exist_ok=True)
+        (ROOT / g / "index.html").write_text(html, encoding="utf-8")
+
+
 def build_parent_index(args):
     entries = load_manifest()
     parent = find_parent(entries, args.slug)
@@ -457,7 +503,7 @@ def build_parent_index(args):
     sub = parent.get("subtitle", "")
     hero = fill(
         PAGE_HERO.replace('<main class="content" id="content">', '<main class="home">'),
-        BREADCRUMB='    <a class="crumb" href="../">↩ All texts</a>\n',
+        BREADCRUMB=top_crumb(args.slug),
         TITLE=parent["title"],
         TITLE_SA=parent["title_sa"],
         SUBTITLE=sub,
@@ -480,7 +526,14 @@ def build_parent_index(args):
 def build_home(_args=None):
     entries = load_manifest()
     cards = []
+    shown = set()
     for e in entries:
+        g = group_of(e["slug"])
+        if g:
+            if g in shown:
+                continue
+            shown.add(g)
+            e = {"slug": g, "title": GROUPS[g]["title"], "title_sa": GROUPS[g]["title_sa"]}
         if is_parent(e):
             n_chap = sum(len(w.get("chapters", [])) for w in e.get("works", []))
             n_works = len(e.get("works", []))
@@ -549,6 +602,7 @@ def build_home(_args=None):
     (ROOT / "index.html").write_text(html, encoding="utf-8")
     print(f"Wrote index.html (home) with {len(entries)} entr(y/ies)")
 
+    build_group_pages()
     build_static_pages()
     chapter_nav()
     doc_meta()

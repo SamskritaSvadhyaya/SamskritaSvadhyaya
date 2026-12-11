@@ -161,6 +161,11 @@ def pages():
                 "type": "article",
             }
 
+    from build import GROUPS                          # home-page folders (Shrimad Bhagavatam)
+    for g, v in GROUPS.items():
+        if (ROOT / g / "index.html").exists():
+            yield f"{g}/index.html", f"{g}/", collection(v, f"{g}/")
+
     for e in entries:
         p = f"{e['slug']}/"
         if e.get("type") == "parent":
