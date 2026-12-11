@@ -174,9 +174,9 @@ Google Docs API enabled in Google Cloud project samskrita-svadhyaya. THEMES_DOC 
 
 ## Work in progress note
 
-`build.py home` → `progress_notes()`: works listed in `WORK_TOTALS` (only `bhagavad-geeta`: 18) get
-"N of 18 chapters so far — more are added as the study continues." above their chapter list (owner's
-wording choice: no "soon"); it disappears once all chapters are on the site. Owner chose the Geeta only.
+`build.py home` → `progress_notes()`: works listed in `WORK_TOTALS` (`bhagavad-geeta`: 18, `shrimad-bhagavatam-canto-1`: 19) get
+"N of TOTAL chapters so far — more are added as the study continues." above their chapter list (owner's
+wording choice: no "soon"); it disappears once all chapters are on the site. Owner chose the Geeta, then added Canto 1 (2026-12-10).
 
 ## Copyright and licence
 

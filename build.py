@@ -578,7 +578,7 @@ UNITS = {"sarga": "sargas", "dashaka": "dashakas", "ch": "chapters"}
 
 
 PROGRESS_RE = re.compile(r"\s*<!-- progress -->.*?<!-- /progress -->", re.S)
-WORK_TOTALS = {"bhagavad-geeta": 18}                   # works still being added chapter by chapter
+WORK_TOTALS = {"bhagavad-geeta": 18, "shrimad-bhagavatam-canto-1": 19}                   # works still being added chapter by chapter
 
 
 def progress_notes():
