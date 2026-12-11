@@ -249,7 +249,7 @@ account; Authentication: Email/Password + Google; Firestore, lite SDK 11.10.0 fr
   per part, each with its own cycles, shown as sub-tabs (Mahatmya, Canto 1 … 12; texts entries share `tab`; opens
   on the last-used one, localStorage `ss-tracker-sub-<tab>`). Keys: `sb-mahatmya`, `sb-1`…`sb-12` (tracker-only rows,
   ids `sb/<canto>.<ch>`, canto 0 = Mahatmya, no link, from `_tracker_bhagavatam.json` = [canto, ch, title,
-  shlokas] made from the Bhagavata project's study-doc titles); Canto 10 keeps key `bhagavatam` and page-path ids
+  shlokas] = the new own-wording chapter titles from the Bhagavata project study_docs/meanings/B.C.json "title", 2026-12-11); Canto 10 keeps key `bhagavatam` and page-path ids
   (rows "10.N"). If another Canto goes on the site, switch its rows to page paths (move the saved `sb/..` cells)
   and add it to trackerSlot. Chapters of other Cantos that ARE on the site (`shrimad-bhagavatam-canto-N/ch-M`) keep their
   `sb/N.M` row ids: tracker_tag links them (name = page subject), trackerSlot maps the page to key `sb-N`, and the
