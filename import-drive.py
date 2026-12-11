@@ -48,6 +48,8 @@ PATTERNS = [
     # Book 1 (पूर्वार्धः) is chapters 1–49, Book 2 (उत्तरार्धः) chapters 50–90.
     (_SB, "shrimad-bhagavatam-canto-10", "book-1", "ch", "Chapter", "अध्यायः", False, (1, 49)),
     (_SB, "shrimad-bhagavatam-canto-10", "book-2", "ch", "Chapter", "अध्यायः", False, (50, 90)),
+    # Shrimad Bhagavatam Canto 1 study docs: "SB-1.N <English title>" (the title becomes the description).
+    (r"SB\s*-\s*1\s*\.\s*(\d+)\s*(.*)", None, "shrimad-bhagavatam-canto-1", "ch", "Chapter", "अध्यायः", True, (1, 19)),
     # Bhagavad Geeta docs: "BG-12 Bhakti Yoga" (the yoga's name becomes the description).
     (r"BG\s*-\s*(\d+)\s*(.*)", None, "bhagavad-geeta", "ch", "Chapter", "अध्यायः", True, (1, 18)),
 ]

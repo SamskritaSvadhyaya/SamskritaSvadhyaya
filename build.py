@@ -836,6 +836,14 @@ def tracker_tag():
             continue
         r = [{"id": f"sb/{b}.{c}", "no": f"M {c}" if b == 0 else f"{b}.{c}", "name": t, "shlokas": k, "nolink": True}
              for b, c, t, k in sb if b == canto]
+        for x in r:   # a chapter that is on the site links to its page (row id stays "sb/<canto>.<ch>")
+            page = f"shrimad-bhagavatam-canto-{canto}/ch-{x['id'].split('.')[-1]}"
+            if canto and (ROOT / page / "index.html").exists():
+                x.update(nolink=False, href=page)
+                on_site = find_entry(entries, f"shrimad-bhagavatam-canto-{canto}") or {}
+                ch = next((c for c in on_site.get("chapters", []) if c["slug"] == page.split("/")[-1]), None)
+                if ch and ch.get("subject"):
+                    x["name"] = ch["subject"]
         if r:
             texts.append({"key": f"sb-{canto}" if canto else "sb-mahatmya", "tab": SBT,
                           "title": "Mahatmya" if canto == 0 else f"Canto {canto}", "rows": r})

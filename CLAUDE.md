@@ -26,6 +26,13 @@ Static site of Sanskrit texts, published with GitHub Pages.
   `shrimad-bhagavatam-canto-10` (parent: `book-1` पूर्वार्धः ch-1–49, `book-2` उत्तरार्धः
   ch-50–90; Drive folders "Book1 - …" / "Book2 - …" under "Shrimad Bhagavatam Canto 10", docs
   "श्रीमद्भागवतमहापुराणम् Ch.N", being renamed to "SB-10.N <English title>" like the other Cantos; import-drive.py accepts both), `narayaneeyam` (work), `eclectic-collection` (work), `bhagavad-geeta` (work, `ch-N`).
+  `shrimad-bhagavatam-canto-1` (work, `ch-N`, added 2026-12-10 with ch-1 at the owner's request; listed just before
+  Canto 10): the owner's study docs "SB-1.N <title>" (folder "Shrimad Bhagavatam Canto 1" under "Shrimad Bhagavatam
+  Cantos 1 - 12"); import-drive.py pattern takes the title as the description. Add the next chapter by hand
+  (download + `PYTHONUTF8=1 python import-drive.py <json>`) when the owner says it is ready: the phone button never
+  adds new SB-1.N chapters (OTHER_CANTO skips docs not yet on the site) but does update chapters already on it.
+  Before publishing, the owner wanted Goswami's (Gita Press, copyrighted) simple meanings replaced by her own -
+  she chose to publish 1.1 while still revising some; offer the comparison check, don't block.
 - `ramayana/` — redirect-only stubs (one per page) sending old `/ramayana/...` links to
   `/thestoryofhanuman/...` (renamed 2026-11-01). Not built by `build.py`; if pages are added under
   `thestoryofhanuman/`, no stub is needed.
@@ -240,7 +247,9 @@ account; Authentication: Email/Password + Google; Firestore, lite SDK 11.10.0 fr
   ids `sb/<canto>.<ch>`, canto 0 = Mahatmya, no link, from `_tracker_bhagavatam.json` = [canto, ch, title,
   shlokas] made from the Bhagavata project's study-doc titles); Canto 10 keeps key `bhagavatam` and page-path ids
   (rows "10.N"). If another Canto goes on the site, switch its rows to page paths (move the saved `sb/..` cells)
-  and add it to trackerSlot.
+  and add it to trackerSlot. Chapters of other Cantos that ARE on the site (`shrimad-bhagavatam-canto-N/ch-M`) keep their
+  `sb/N.M` row ids: tracker_tag links them (name = page subject), trackerSlot maps the page to key `sb-N`, and the
+  Account page maps `sb/N.M` cells back to the page path.
   The header "Tracker" button shows only in the owner's browser (localStorage `ss-owner`).
   **Study members**: the tracker, its header button and the cycle-aware "Mark as studied" are for
   the owner AND the study members the owner lists on the Account page ("Study members" box under
