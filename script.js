@@ -457,6 +457,14 @@
     },
   };
 
+  // Chanting player (owner + study members only for now): chant.js finds the chapter's recordings
+  // in audio/manifest.json and adds a "♪ Chant" button if there are any.
+  const CHANT_JS_VERSION = '7a9c415529';
+  try {
+    if (readable && flagged() && (localStorage.getItem('ss-study') === '1' || localStorage.getItem('ss-owner') === '1'))
+      import(base + 'chant.js?v=' + CHANT_JS_VERSION).then(m => m.init({ base, path })).catch(() => {});
+  } catch {}
+
   if (isAccountPage || isTrackerPage || flagged()) {
     if (studyBar) studyBar.innerHTML = '<span class="sb-loading">Loading your bookmarks…</span>';
     import(base + 'account.js?v=' + ACCOUNT_JS_VERSION).catch(() => { renderSignedOut(); });

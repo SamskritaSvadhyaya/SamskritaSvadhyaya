@@ -1,0 +1,244 @@
+// Chanting player (site owner + study members only; script.js loads this module only for them).
+// Plays the Vagdhenu chant recordings of a chapter (audio/<chapter path>/<clip>.mp3, listed in
+// audio/manifest.json by build.py home) shloka by shloka, each followed (optionally) by its
+// "Simple meaning" read aloud by the device's English voice (speechSynthesis).
+// Clip ids: "<ch>.dhyana" / "<ch>.title" (opening prayer + title lines), "<ch>.<n>" (shloka,
+// including its "... उवाच" line), "<ch>.end" (closing colophon).
+
+const SETTINGS_KEY = 'ss-chant';
+const load = () => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { return {}; } };
+const settings = Object.assign({ mode: 'both', repeat: 1, rate: 0.95, voice: '' }, load());
+const save = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} };
+
+const centred = p => /text-align:\s*center/.test(p.getAttribute('style') || '');
+
+function findElements(main, id) {
+  const ps = [...main.querySelectorAll('p')];
+  const cps = ps.filter(centred);
+  const [, part] = id.match(/^\d+\.(.+)$/) || [];
+  if (part === 'dhyana') return { el: cps.find(p => /कृष्णाय\s*वासुदेवाय/.test(p.textContent)) };
+  if (part === 'title') return { el: cps.find(p => /योगो\s*नाम\s*(अथ\s*)?\S*ध्यायः/.test(p.textContent) && !/तत्सदिति/.test(p.textContent)) };
+  if (part === 'end') return { el: cps.find(p => /तत्सदिति/.test(p.textContent)) };
+  const re = new RegExp('॥\\s*' + id.replace(/\./g, '\\.') + '\\s*॥');
+  const el = cps.find(p => re.test(p.textContent));
+  if (!el) return {};
+  // The shloka's "Simple meaning" paragraph: the next one before the following shloka.
+  let meaning = null;
+  for (let n = el.nextElementSibling; n; n = n.nextElementSibling) {
+    if (n.tagName === 'P' && centred(n)) break;
+    if (/^\s*Simple meaning\s*:/i.test(n.textContent)) { meaning = n; break; }
+  }
+  return { el, meaning };
+}
+
+const meaningText = p => (p?.textContent || '').replace(/^\s*Simple meaning\s*:\s*/i, '').replace(/\s+/g, ' ').trim();
+// Speak in sentence-sized pieces: some browsers stop long utterances after ~15 seconds.
+const sentences = t => (t.match(/[^.!?;]+[.!?;]*["'”’)]*\s*/g) || [t]).map(s => s.trim()).filter(Boolean);
+
+export async function init({ base, path }) {
+  const main = document.getElementById('content');
+  if (!main || !('Audio' in window)) return;
+  let manifest;
+  try { manifest = await (await fetch(base + 'audio/manifest.json', { cache: 'no-cache' })).json(); } catch { return; }
+  const clips = manifest[path];
+  if (!clips || !clips.length) return;
+
+  const items = clips.map(id => {
+    const { el, meaning } = findElements(main, id);
+    return { id, src: base + 'audio/' + path + id + '.mp3', el, meaning, text: meaningText(meaning) };
+  });
+  const labelOf = it => {
+    const part = it.id.split('.').slice(1).join('.');
+    return part === 'dhyana' ? 'Opening prayer' : part === 'title' ? 'Chapter title' : part === 'end' ? 'Closing' : 'Shloka ' + it.id;
+  };
+
+  // ---- UI ----
+  const fab = document.createElement('button');
+  fab.type = 'button'; fab.className = 'chant-fab'; fab.textContent = '♪ Chant';
+  fab.title = 'Listen to this chapter chanted, shloka by shloka, with the meanings read aloud';
+  document.body.append(fab);
+
+  const bar = document.createElement('div');
+  bar.className = 'chant-bar'; bar.hidden = true;
+  bar.innerHTML = `
+    <div class="cb-row">
+      <button type="button" class="cb-prev" title="Previous shloka" aria-label="Previous">⏮</button>
+      <button type="button" class="cb-play" title="Play / pause" aria-label="Play">▶</button>
+      <button type="button" class="cb-next" title="Next shloka" aria-label="Next">⏭</button>
+      <span class="cb-now" aria-live="polite"></span>
+      <button type="button" class="cb-gear" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button>
+      <button type="button" class="cb-close" title="Close the player" aria-label="Close">✕</button>
+    </div>
+    <div class="cb-settings" hidden>
+      <label>Play <select class="cb-mode">
+        <option value="both">chant + meaning</option><option value="chant">chant only</option></select></label>
+      <label>Each shloka <select class="cb-repeat">
+        <option value="1">once</option><option value="2">2 times</option><option value="3">3 times</option></select></label>
+      <label>Meaning voice <select class="cb-voice"></select></label>
+      <label>Voice speed <input class="cb-rate" type="range" min="0.6" max="1.4" step="0.05"> <span class="cb-rate-v"></span></label>
+      <span class="cb-credit">Chant: Vāgdhenu (Prof. Prathosh A P, IISc). Meanings: your device's voice.</span>
+    </div>`;
+  document.body.append(bar);
+  const $ = s => bar.querySelector(s);
+  const playBtn = $('.cb-play'), nowEl = $('.cb-now'), sets = $('.cb-settings');
+  $('.cb-mode').value = settings.mode; $('.cb-repeat').value = String(settings.repeat);
+  $('.cb-rate').value = settings.rate; $('.cb-rate-v').textContent = settings.rate + '×';
+
+  // Voices (they load asynchronously in Chrome).
+  const synth = window.speechSynthesis;
+  let voices = [];
+  const fillVoices = () => {
+    if (!synth) return;
+    voices = synth.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
+    const sel = $('.cb-voice'); sel.innerHTML = '';
+    voices.forEach(v => sel.add(new Option(`${v.name} (${v.lang})`, v.name)));
+    const pick = voices.find(v => v.name === settings.voice) || voices.find(v => /en[-_]IN/i.test(v.lang))
+      || voices.find(v => /en[-_]GB/i.test(v.lang)) || voices[0];
+    if (pick) sel.value = pick.name;
+  };
+  fillVoices();
+  if (synth) synth.addEventListener?.('voiceschanged', fillVoices);
+  if (!synth) { $('.cb-mode').value = settings.mode = 'chant'; $('.cb-mode').disabled = true; }
+
+  $('.cb-mode').addEventListener('change', e => { settings.mode = e.target.value; save(); });
+  $('.cb-repeat').addEventListener('change', e => { settings.repeat = +e.target.value; save(); });
+  $('.cb-voice').addEventListener('change', e => { settings.voice = e.target.value; save(); });
+  $('.cb-rate').addEventListener('input', e => { settings.rate = +e.target.value; $('.cb-rate-v').textContent = settings.rate + '×'; save(); });
+  $('.cb-gear').addEventListener('click', () => { sets.hidden = !sets.hidden; $('.cb-gear').setAttribute('aria-expanded', String(!sets.hidden)); });
+
+  // ---- Playback engine ----
+  const audio = new Audio(); audio.preload = 'auto';
+  let index = 0, playing = false, paused = false, run = 0, phase = '';
+  let resumeWaiters = [], cancelers = new Set(), wake = null;
+  const waitIfPaused = () => paused ? new Promise(r => resumeWaiters.push(r)) : Promise.resolve();
+  const cancelAll = () => { run++; audio.pause(); synth?.cancel(); cancelers.forEach(f => f()); cancelers.clear(); resumeWaiters.forEach(r => r()); resumeWaiters = []; };
+
+  const playAudio = (src, my) => new Promise(resolve => {
+    const done = () => { cancelers.delete(done); audio.onended = audio.onerror = null; resolve(); };
+    cancelers.add(done);
+    audio.onended = done;
+    audio.onerror = () => { nowEl.textContent = labelOf(items[index]) + ' (recording not found)'; setTimeout(done, 800); };
+    audio.src = src; phase = 'audio';
+    audio.play().catch(() => { if (my === run) setPaused(true); });
+  });
+
+  const speakOne = text => new Promise(resolve => {
+    const u = new SpeechSynthesisUtterance(text);
+    const v = voices.find(x => x.name === settings.voice) || voices.find(x => x.name === $('.cb-voice').value);
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN';
+    u.rate = settings.rate;
+    let ok = false, finished = false;
+    // Safety net: some devices never fire onend (no voice, stuck engine) -> move on anyway.
+    const guard = setTimeout(() => { ok = true; done(); }, 4000 + text.length * 110 / settings.rate);
+    const done = () => { if (finished) return; finished = true; clearTimeout(guard); cancelers.delete(done); resolve(ok); };
+    u.onend = () => { ok = true; done(); };
+    u.onerror = done;
+    cancelers.add(done);
+    synth.speak(u);
+  });
+
+  const speak = async (text, my) => {
+    phase = 'speech';
+    const parts = sentences(text);
+    for (let k = 0; k < parts.length && my === run; ) {
+      await waitIfPaused(); if (my !== run) return;
+      const ok = await speakOne(parts[k]);
+      if (my !== run) return;
+      if (ok || !paused) k++;          // interrupted by pause -> say this sentence again on resume
+    }
+  };
+
+  const pauseFor = (ms, my) => new Promise(r => { const t = setTimeout(done, ms); function done() { clearTimeout(t); cancelers.delete(done); r(); } cancelers.add(done); });
+
+  const highlight = (it, scroll = true) => {
+    main.querySelectorAll('.chant-now, .chant-reading').forEach(e => e.classList.remove('chant-now', 'chant-reading'));
+    if (it.el) { it.el.classList.add('chant-now'); if (scroll) it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    nowEl.textContent = `${labelOf(it)}  ·  ${index + 1} of ${items.length}`;
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.metadata = new MediaMetadata({ title: labelOf(it), artist: 'Samskrita Svadhyaya', album: document.title }); } catch {}
+    }
+  };
+
+  async function runFrom(i) {
+    cancelAll(); const my = run;
+    index = Math.max(0, Math.min(i, items.length - 1));
+    setPlaying(true);
+    while (my === run && index < items.length) {
+      const it = items[index]; highlight(it);
+      for (let r = 0; r < settings.repeat && my === run; r++) {
+        await waitIfPaused(); if (my !== run) return;
+        await playAudio(it.src, my);
+        if (my !== run) return;
+        if (r + 1 < settings.repeat) await pauseFor(500, my);
+      }
+      if (my !== run) return;
+      if (settings.mode === 'both' && it.text && synth) {
+        await pauseFor(350, my); if (my !== run) return;
+        it.meaning?.classList.add('chant-reading');
+        await speak(it.text, my);
+        it.meaning?.classList.remove('chant-reading');
+      }
+      if (my !== run) return;
+      await pauseFor(700, my); await waitIfPaused();
+      if (my !== run) return;
+      index++;
+    }
+    if (my === run) { setPlaying(false); index = 0; nowEl.textContent = 'Finished the chapter'; }
+  }
+
+  async function keepAwake(on) {
+    try {
+      if (on && !wake && navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+      if (!on && wake) { await wake.release(); wake = null; }
+    } catch {}
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && playing && !paused) keepAwake(true); });
+
+  function setPlaying(on) { playing = on; paused = false; playBtn.textContent = on ? '⏸' : '▶'; playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play'); keepAwake(on); }
+  function setPaused(on) {
+    if (!playing) return;
+    paused = on;
+    playBtn.textContent = on ? '▶' : '⏸'; playBtn.setAttribute('aria-label', on ? 'Play' : 'Pause');
+    if (on) { audio.pause(); synth?.cancel(); keepAwake(false); }
+    else {
+      if (phase === 'audio' && audio.src && !audio.ended) audio.play().catch(() => {});
+      resumeWaiters.forEach(r => r()); resumeWaiters = []; keepAwake(true);
+    }
+  }
+  const toggle = () => { if (!playing) runFrom(index); else setPaused(!paused); };
+  const stop = () => { cancelAll(); setPlaying(false); main.querySelectorAll('.chant-now, .chant-reading').forEach(e => e.classList.remove('chant-now', 'chant-reading')); };
+
+  playBtn.addEventListener('click', toggle);
+  $('.cb-next').addEventListener('click', () => runFrom(index + 1));
+  $('.cb-prev').addEventListener('click', () => runFrom(index - 1));
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.setActionHandler('play', () => playing ? setPaused(false) : runFrom(index));
+      navigator.mediaSession.setActionHandler('pause', () => setPaused(true));
+      navigator.mediaSession.setActionHandler('nexttrack', () => runFrom(index + 1));
+      navigator.mediaSession.setActionHandler('previoustrack', () => runFrom(index - 1));
+    } catch {}
+  }
+
+  // "▶" buttons on each shloka (while the player is open): start from that shloka.
+  const fromBtns = [];
+  const addFromButtons = () => items.forEach((it, i) => {
+    if (!it.el) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chant-from'; b.textContent = '▶'; b.title = 'Chant from here';
+    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); runFrom(i); });
+    it.el.append(b); fromBtns.push(b);
+  });
+
+  const open = () => {
+    bar.hidden = false; fab.hidden = true; document.body.classList.add('chant-open');
+    if (!fromBtns.length) addFromButtons();
+    nowEl.textContent = `${items.length} recordings · press ▶ or a ▶ beside any shloka`;
+  };
+  const close = () => {
+    stop(); bar.hidden = true; fab.hidden = false; document.body.classList.remove('chant-open');
+    fromBtns.splice(0).forEach(b => b.remove());
+  };
+  fab.addEventListener('click', open);
+  $('.cb-close').addEventListener('click', close);
+}

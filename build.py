@@ -610,6 +610,7 @@ def build_home(_args=None):
     import themes                                   # theme pages (across texts) + "Theme:" links
     themes.build({"render_chrome": render_chrome, "fill": fill})
     progress_notes()
+    audio_manifest()
     stamp_assets()
 
     # Every build flow ends with `home`, so refresh search metadata + sitemap here.
@@ -796,6 +797,30 @@ def doc_meta():
             page.write_bytes(new.encode("utf-8"))
 
 
+def audio_manifest():
+    """audio/manifest.json for the chanting player (chant.js): chapter path -> its recordings
+    (audio/<chapter path>/<clip>.mp3, clip = "<ch>.dhyana" | "<ch>.title" | "<ch>.<n>" | "<ch>.end"),
+    in playing order. Recordings are made with the Vagdhenu Colab notebook (owner's Drive)."""
+    root = ROOT / "audio"
+    if not root.is_dir():
+        return
+    order = {"dhyana": (0, 0), "title": (1, 0), "end": (3, 0)}
+
+    def key(stem):
+        part = stem.split(".", 1)[1] if "." in stem else stem
+        return order.get(part) or ((2, int(part)) if part.isdigit() else (2, 10**6))
+
+    out = {}
+    for d in sorted({p.parent for p in root.rglob("*.mp3")}):
+        rel = d.relative_to(root).as_posix() + "/"
+        out[rel] = sorted((p.stem for p in d.glob("*.mp3")), key=key)
+    text = json.dumps(out, ensure_ascii=False, indent=0, sort_keys=True) + "\n"
+    f = root / "manifest.json"
+    if not f.exists() or f.read_text(encoding="utf-8") != text:
+        f.write_text(text, encoding="utf-8")
+        print(f"Wrote audio/manifest.json ({sum(map(len, out.values()))} recordings in {len(out)} chapter(s))")
+
+
 def stamp_assets():
     """Version-stamp the shared files so browsers fetch new copies as soon as they change
     (GitHub Pages lets browsers reuse cached files for 10 minutes otherwise).
@@ -812,6 +837,8 @@ def stamp_assets():
     raw = script.read_bytes()
     new = re.sub(rb"const ACCOUNT_JS_VERSION = '[^']*';",
                  b"const ACCOUNT_JS_VERSION = '" + short_hash(ROOT / "account.js").encode() + b"';", raw)
+    new = re.sub(rb"const CHANT_JS_VERSION = '[^']*';",
+                 b"const CHANT_JS_VERSION = '" + short_hash(ROOT / "chant.js").encode() + b"';", new)
     new = re.sub(rb"const VERSES_VERSION = '[^']*';",
                  b"const VERSES_VERSION = '" + short_hash(ROOT / "verses.json").encode() + b"';", new)
     if new != raw:

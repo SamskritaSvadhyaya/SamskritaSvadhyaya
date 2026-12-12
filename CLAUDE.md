@@ -186,6 +186,20 @@ Google Docs API enabled in Google Cloud project samskrita-svadhyaya. THEMES_DOC 
 "N of TOTAL chapters so far — more are added as the study continues." above their chapter list (owner's
 wording choice: no "soon"); it disappears once all chapters are on the site. Owner chose the Geeta, then added Canto 1 (2026-12-10).
 
+## Chanting player (owner + study members only, 2026-12-12)
+
+`chant.js` (loaded by script.js only on chapter pages for signed-in owner/study members, stamped `CHANT_JS_VERSION`)
+adds a "♪ Chant" button where `audio/manifest.json` lists recordings for the page: plays each clip
+`audio/<chapter path>/<clip>.mp3` (clip = `<ch>.dhyana` opening prayer, `<ch>.title` title lines, `<ch>.<n>` shloka incl.
+its "… उवाच" line, `<ch>.end` colophon), highlights the shloka, then reads its "Simple meaning" with the device's
+English voice (speechSynthesis; settings in localStorage `ss-chant`). `build.py home` (`audio_manifest`) writes the
+manifest from the mp3s present. Recordings: Vāgdhenu (Prof. Prathosh A P, IISc, Apache-2.0; credit shown in the
+player) via the owner's free Colab notebook (local copy `Documents/Chanting/Geeta_chanting_Vagdhenu.ipynb`, built
+from the site's Geeta pages; output in her Drive "Chanting/bhagavad-geeta/ch-N"). Her laptop has no NVIDIA GPU, so
+Vāgdhenu can't run locally; she pays for nothing (no Segmind). After a shloka is corrected: re-import the chapter,
+rebuild the notebook data, she deletes that mp3 in Drive and re-runs, then copy the new mp3 into `audio/`.
+The mp3s are public files in the repo (player hidden from others) - owner informed.
+
 ## Copyright and licence
 
 Owner's choice (2026-11-20), named "Samskrita Svadhyaya" (not her own name): script.js adds a footer line
