@@ -459,7 +459,7 @@
 
   // Chanting player (owner + study members only for now): chant.js finds the chapter's recordings
   // in audio/manifest.json and adds a "♪ Chant" button if there are any.
-  const CHANT_JS_VERSION = '1841893daa';
+  const CHANT_JS_VERSION = 'e98e56a8c2';
   try {
     if (readable && flagged() && (localStorage.getItem('ss-study') === '1' || localStorage.getItem('ss-owner') === '1'))
       import(base + 'chant.js?v=' + CHANT_JS_VERSION).then(m => m.init({ base, path })).catch(() => {});

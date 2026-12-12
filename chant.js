@@ -134,7 +134,7 @@ export async function init({ base, path }) {
     cancelers.add(done);
     audio.onended = done;
     audio.onerror = () => { nowEl.textContent = labelOf(items[index]) + ' (recording not found)'; setTimeout(done, 800); };
-    audio.src = src; phase = 'audio';
+    audio.src = src; phase = 'audio'; fill.style.width = '0%';
     audio.preservesPitch = audio.mozPreservesPitch = audio.webkitPreservesPitch = true;   // slower/faster, same pitch
     audio.defaultPlaybackRate = audio.playbackRate = settings.chantRate;
     audio.play().catch(() => { if (my === run) setPaused(true); });
@@ -169,9 +169,20 @@ export async function init({ base, path }) {
 
   const pauseFor = (ms, my) => new Promise(r => { const t = setTimeout(done, ms); function done() { clearTimeout(t); cancelers.delete(done); r(); } cancelers.add(done); });
 
+  // Progress line under the shloka being chanted: fills left to right with the recording.
+  const prog = document.createElement('span');
+  prog.className = 'chant-progress'; prog.setAttribute('aria-hidden', 'true'); prog.innerHTML = '<i></i>';
+  const fill = prog.firstChild;
+  let raf = 0;
+  const tick = () => {
+    if (phase === 'audio' && audio.duration) fill.style.width = Math.min(100, audio.currentTime / audio.duration * 100) + '%';
+    raf = requestAnimationFrame(tick);
+  };
   const highlight = (it, scroll = true) => {
     main.querySelectorAll('.chant-now, .chant-reading').forEach(e => e.classList.remove('chant-now', 'chant-reading'));
-    if (it.el) { it.el.classList.add('chant-now'); if (scroll) it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    fill.style.width = '0%';
+    if (it.el) { it.el.classList.add('chant-now'); it.el.append(prog); if (scroll) it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    else prog.remove();
     nowEl.textContent = `${labelOf(it)}  ·  ${index + 1} of ${items.length}`;
     if ('mediaSession' in navigator) {
       try { navigator.mediaSession.metadata = new MediaMetadata({ title: labelOf(it), artist: 'Samskrita Svadhyaya', album: document.title }); } catch {}
@@ -193,7 +204,8 @@ export async function init({ base, path }) {
       if (my !== run) return;
       if (settings.mode === 'both' && it.text && synth) {
         await pauseFor(350, my); if (my !== run) return;
-        it.meaning?.classList.add('chant-reading');
+        fill.style.width = '100%';
+      it.meaning?.classList.add('chant-reading');
         await speak(it.text, my);
         it.meaning?.classList.remove('chant-reading');
       }
@@ -225,7 +237,7 @@ export async function init({ base, path }) {
     }
   }
   const toggle = () => { if (!playing) runFrom(index); else setPaused(!paused); };
-  const stop = () => { cancelAll(); setPlaying(false); main.querySelectorAll('.chant-now, .chant-reading').forEach(e => e.classList.remove('chant-now', 'chant-reading')); };
+  const stop = () => { cancelAll(); setPlaying(false); prog.remove(); main.querySelectorAll('.chant-now, .chant-reading').forEach(e => e.classList.remove('chant-now', 'chant-reading')); };
 
   playBtn.addEventListener('click', toggle);
   $('.cb-next').addEventListener('click', () => runFrom(index + 1));
@@ -252,11 +264,13 @@ export async function init({ base, path }) {
   const open = () => {
     bar.hidden = false; fab.hidden = true; document.body.classList.add('chant-open');
     if (!fromBtns.length) addFromButtons();
+    if (!raf) raf = requestAnimationFrame(tick);
     nowEl.textContent = `${items.length} recordings · press ▶ or a ▶ beside any shloka`;
   };
   const close = () => {
     stop(); bar.hidden = true; fab.hidden = false; document.body.classList.remove('chant-open');
     fromBtns.splice(0).forEach(b => b.remove());
+    cancelAnimationFrame(raf); raf = 0;
   };
   fab.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     settings.mode = synth ? b.dataset.mode : 'chant'; $('.cb-mode').value = settings.mode; save();
