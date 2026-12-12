@@ -1446,9 +1446,7 @@ html, body { overflow-x: clip; }
 .chant-bar .cb-credit { flex-basis: 100%; font-size: .8rem; font-style: italic; }
 body.chant-open { padding-bottom: 5.5rem; }
 .content p.chant-now { background: color-mix(in srgb, var(--gold) 22%, transparent); border-radius: 6px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 22%, transparent); scroll-margin: 90px; }
-.content p.chant-now { position: relative; padding-bottom: .5rem; }
-.chant-progress { position: absolute; left: 12%; right: 12%; bottom: 0; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 18%, transparent); overflow: hidden; pointer-events: none; }
-.chant-progress > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; }
+.content p .cw.chant-word { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 .content p.chant-reading { background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 6px; }
 .content .chant-from {
   margin-left: .5rem; vertical-align: middle; font-size: .8rem; line-height: 1;
@@ -1456,4 +1454,4 @@ body.chant-open { padding-bottom: 5.5rem; }
   padding: .2rem .45rem; cursor: pointer;
 }
 .content .chant-from:hover { border-color: var(--accent); }
-@media print { .chant-fab, .chant-bar, .chant-from, .chant-progress { display: none !important; } }
+@media print { .chant-fab, .chant-bar, .chant-from { display: none !important; } }

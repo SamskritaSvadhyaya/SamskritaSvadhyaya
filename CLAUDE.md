@@ -199,6 +199,14 @@ from the site's Geeta pages; output in her Drive "Chanting/bhagavad-geeta/ch-N")
 Vāgdhenu can't run locally; she pays for nothing (no Segmind). After a shloka is corrected: re-import the chapter,
 rebuild the notebook data, she deletes that mp3 in Drive and re-runs, then copy the new mp3 into `audio/`.
 The mp3s are public files in the repo (player hidden from others) - owner informed.
+Player UI: two start buttons "♪ Chant" (chant only) / "♪ Chant + meaning"; ⚙ has Chant speed (audio playbackRate,
+pitch kept) and Meaning speed (restarts the sentence); an Indian English device voice is preferred. While a shloka
+plays, a faint underline follows the word being chanted, from `audio/<chapter>/timings.json` written by
+`chant_timings.py <chant-text.json>` (pauses in the recording = line ends, syllable lengths inside a line; needs
+numpy + soundfile, e.g. scratch kvenv; chant text = owner's `Documents/Chanting/geeta_chant_text.json`, the list the
+notebook chanted). **Adding a chapter's recordings**: the owner zips the Drive "ch-N" folder to Downloads; check the
+clip count against the chant text, copy the mp3s to `audio/bhagavad-geeta/ch-N/`, run chant_timings.py, then
+`build.py home`, commit, push.
 
 ## Copyright and licence
 

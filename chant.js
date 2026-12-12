@@ -43,6 +43,9 @@ export async function init({ base, path }) {
   const clips = manifest[path];
   if (!clips || !clips.length) return;
 
+  let timings = {};
+  try { timings = await (await fetch(base + 'audio/' + path + 'timings.json', { cache: 'no-cache' })).json(); } catch {}
+
   const items = clips.map(id => {
     const { el, meaning } = findElements(main, id);
     return { id, src: base + 'audio/' + path + id + '.mp3', el, meaning, text: meaningText(meaning) };
@@ -134,7 +137,7 @@ export async function init({ base, path }) {
     cancelers.add(done);
     audio.onended = done;
     audio.onerror = () => { nowEl.textContent = labelOf(items[index]) + ' (recording not found)'; setTimeout(done, 800); };
-    audio.src = src; phase = 'audio'; fill.style.width = '0%';
+    audio.src = src; phase = 'audio';
     audio.preservesPitch = audio.mozPreservesPitch = audio.webkitPreservesPitch = true;   // slower/faster, same pitch
     audio.defaultPlaybackRate = audio.playbackRate = settings.chantRate;
     audio.play().catch(() => { if (my === run) setPaused(true); });
@@ -169,20 +172,56 @@ export async function init({ base, path }) {
 
   const pauseFor = (ms, my) => new Promise(r => { const t = setTimeout(done, ms); function done() { clearTimeout(t); cancelers.delete(done); r(); } cancelers.add(done); });
 
-  // Progress line under the shloka being chanted: fills left to right with the recording.
-  const prog = document.createElement('span');
-  prog.className = 'chant-progress'; prog.setAttribute('aria-hidden', 'true'); prog.innerHTML = '<i></i>';
-  const fill = prog.firstChild;
-  let raf = 0;
+  // Faint moving underline under the word being chanted. Word times come from
+  // audio/<chapter>/timings.json (chant_timings.py: line starts/ends from the pauses in the
+  // recording, syllable lengths inside a line), matched to the words of the shloka on the page.
+  const norm = w => w.replace(/[^\u0900-\u0963\u0971-\u097F]/g, '');
+  const wordSpans = el => {
+    if (el._cw) return el._cw;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => n.parentElement.closest('button, .chant-from') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    const spans = [];
+    nodes.forEach(n => {
+      if (!norm(n.textContent)) return;
+      const frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(tok => {
+        if (norm(tok)) { const sp = document.createElement('span'); sp.className = 'cw'; sp.textContent = tok; frag.append(sp); spans.push(sp); }
+        else if (tok) frag.append(tok);
+      });
+      n.replaceWith(frag);
+    });
+    return (el._cw = spans);
+  };
+  const timeWords = it => {
+    if (it.words !== undefined) return it.words;
+    const t = timings[it.id];
+    if (!t || !it.el) return (it.words = null);
+    const spans = wordSpans(it.el), words = [];
+    let j = 0;
+    spans.forEach(sp => {
+      const w = norm(sp.textContent);
+      for (let k = j; k < Math.min(t.length, j + 5); k++)
+        if (norm(t[k][0]) === w) { words.push({ sp, start: t[k][1], end: t[k][2] }); j = k + 1; break; }
+    });
+    return (it.words = words.length ? words : null);
+  };
+  let raf = 0, curWord = null, curItem = null;
+  const setWord = sp => { if (curWord === sp) return; curWord?.classList.remove('chant-word'); curWord = sp; sp?.classList.add('chant-word'); };
   const tick = () => {
-    if (phase === 'audio' && audio.duration) fill.style.width = Math.min(100, audio.currentTime / audio.duration * 100) + '%';
+    const words = curItem && phase === 'audio' && !audio.paused ? curItem.words : null;
+    if (words) {
+      const t = audio.currentTime;
+      let w = null;
+      for (const x of words) { if (x.start <= t + 0.05) w = x; else break; }
+      setWord(w && t < w.end + 0.4 ? w.sp : null);
+    } else if (phase !== 'audio' || audio.ended) setWord(null);
     raf = requestAnimationFrame(tick);
   };
   const highlight = (it, scroll = true) => {
     main.querySelectorAll('.chant-now, .chant-reading').forEach(e => e.classList.remove('chant-now', 'chant-reading'));
-    fill.style.width = '0%';
-    if (it.el) { it.el.classList.add('chant-now'); it.el.append(prog); if (scroll) it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-    else prog.remove();
+    setWord(null); curItem = it; timeWords(it);
+    if (it.el) { it.el.classList.add('chant-now'); if (scroll) it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     nowEl.textContent = `${labelOf(it)}  ·  ${index + 1} of ${items.length}`;
     if ('mediaSession' in navigator) {
       try { navigator.mediaSession.metadata = new MediaMetadata({ title: labelOf(it), artist: 'Samskrita Svadhyaya', album: document.title }); } catch {}
@@ -204,8 +243,7 @@ export async function init({ base, path }) {
       if (my !== run) return;
       if (settings.mode === 'both' && it.text && synth) {
         await pauseFor(350, my); if (my !== run) return;
-        fill.style.width = '100%';
-      it.meaning?.classList.add('chant-reading');
+        it.meaning?.classList.add('chant-reading');
         await speak(it.text, my);
         it.meaning?.classList.remove('chant-reading');
       }
@@ -237,7 +275,7 @@ export async function init({ base, path }) {
     }
   }
   const toggle = () => { if (!playing) runFrom(index); else setPaused(!paused); };
-  const stop = () => { cancelAll(); setPlaying(false); prog.remove(); main.querySelectorAll('.chant-now, .chant-reading').forEach(e => e.classList.remove('chant-now', 'chant-reading')); };
+  const stop = () => { cancelAll(); setPlaying(false); setWord(null); curItem = null; main.querySelectorAll('.chant-now, .chant-reading').forEach(e => e.classList.remove('chant-now', 'chant-reading')); };
 
   playBtn.addEventListener('click', toggle);
   $('.cb-next').addEventListener('click', () => runFrom(index + 1));
