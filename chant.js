@@ -7,7 +7,7 @@
 
 const SETTINGS_KEY = 'ss-chant';
 const load = () => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { return {}; } };
-const settings = Object.assign({ mode: 'both', repeat: 1, rate: 0.95, voice: '' }, load());
+const settings = Object.assign({ mode: 'both', repeat: 1, rate: 0.95, voice: '', chantRate: 1 }, load());
 const save = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} };
 
 const centred = p => /text-align:\s*center/.test(p.getAttribute('style') || '');
@@ -78,7 +78,8 @@ export async function init({ base, path }) {
       <label>Each shloka <select class="cb-repeat">
         <option value="1">once</option><option value="2">2 times</option><option value="3">3 times</option></select></label>
       <label>Meaning voice <select class="cb-voice"></select></label>
-      <label>Voice speed <input class="cb-rate" type="range" min="0.6" max="1.4" step="0.05"> <span class="cb-rate-v"></span></label>
+      <label>Chant speed <input class="cb-crate" type="range" min="0.7" max="1.3" step="0.05"> <span class="cb-crate-v"></span></label>
+      <label>Meaning speed <input class="cb-rate" type="range" min="0.6" max="1.4" step="0.05"> <span class="cb-rate-v"></span></label>
       <span class="cb-credit">Chant: Vāgdhenu (Prof. Prathosh A P, IISc). Meanings: your device's voice.</span>
     </div>`;
   document.body.append(bar);
@@ -86,6 +87,7 @@ export async function init({ base, path }) {
   const playBtn = $('.cb-play'), nowEl = $('.cb-now'), sets = $('.cb-settings');
   $('.cb-mode').value = settings.mode; $('.cb-repeat').value = String(settings.repeat);
   $('.cb-rate').value = settings.rate; $('.cb-rate-v').textContent = settings.rate + '×';
+  $('.cb-crate').value = settings.chantRate; $('.cb-crate-v').textContent = settings.chantRate + '×';
 
   // Voices (they load asynchronously in Chrome).
   const synth = window.speechSynthesis;
@@ -110,6 +112,10 @@ export async function init({ base, path }) {
   $('.cb-repeat').addEventListener('change', e => { settings.repeat = +e.target.value; save(); });
   $('.cb-voice').addEventListener('change', e => { settings.voice = e.target.value; save(); });
   $('.cb-rate').addEventListener('input', e => { settings.rate = +e.target.value; $('.cb-rate-v').textContent = settings.rate + '×'; save(); });
+  $('.cb-crate').addEventListener('input', e => {
+    settings.chantRate = +e.target.value; $('.cb-crate-v').textContent = settings.chantRate + '×'; save();
+    audio.playbackRate = settings.chantRate;      // takes effect at once, also mid-shloka
+  });
   $('.cb-gear').addEventListener('click', () => { sets.hidden = !sets.hidden; $('.cb-gear').setAttribute('aria-expanded', String(!sets.hidden)); });
 
   // ---- Playback engine ----
@@ -125,6 +131,8 @@ export async function init({ base, path }) {
     audio.onended = done;
     audio.onerror = () => { nowEl.textContent = labelOf(items[index]) + ' (recording not found)'; setTimeout(done, 800); };
     audio.src = src; phase = 'audio';
+    audio.preservesPitch = audio.mozPreservesPitch = audio.webkitPreservesPitch = true;   // slower/faster, same pitch
+    audio.defaultPlaybackRate = audio.playbackRate = settings.chantRate;
     audio.play().catch(() => { if (my === run) setPaused(true); });
   });
 
