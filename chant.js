@@ -53,9 +53,12 @@ export async function init({ base, path }) {
   };
 
   // ---- UI ----
-  const fab = document.createElement('button');
-  fab.type = 'button'; fab.className = 'chant-fab'; fab.textContent = '♪ Chant';
-  fab.title = 'Listen to this chapter chanted, shloka by shloka, with the meanings read aloud';
+  // Two start buttons: chant only, or chant with each shloka's meaning read in English.
+  const fab = document.createElement('div');
+  fab.className = 'chant-fab';
+  fab.innerHTML = `
+    <button type="button" data-mode="chant" title="Listen to the shlokas of this chapter chanted, one after another">♪ Chant</button>
+    <button type="button" data-mode="both" title="Listen to each shloka chanted, followed by its meaning in English">♪ Chant + meaning</button>`;
   document.body.append(fab);
 
   const bar = document.createElement('div');
@@ -90,8 +93,11 @@ export async function init({ base, path }) {
   const fillVoices = () => {
     if (!synth) return;
     voices = synth.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
+    // Prefer an Indian English voice (e.g. "Google English (India)", "Microsoft Heera/Ravi", "Rishi"),
+    // and among those a natural-sounding one; the reader can choose another under ⚙.
+    voices.sort((a, b) => (/en[-_]IN/i.test(b.lang) - /en[-_]IN/i.test(a.lang)) || (/natural|online|google|enhanced|premium/i.test(b.name) - /natural|online|google|enhanced|premium/i.test(a.name)));
     const sel = $('.cb-voice'); sel.innerHTML = '';
-    voices.forEach(v => sel.add(new Option(`${v.name} (${v.lang})`, v.name)));
+    voices.forEach(v => sel.add(new Option(`${v.name}${/en[-_]IN/i.test(v.lang) ? ' (Indian English)' : ' (' + v.lang + ')'}`, v.name)));
     const pick = voices.find(v => v.name === settings.voice) || voices.find(v => /en[-_]IN/i.test(v.lang))
       || voices.find(v => /en[-_]GB/i.test(v.lang)) || voices[0];
     if (pick) sel.value = pick.name;
@@ -239,6 +245,9 @@ export async function init({ base, path }) {
     stop(); bar.hidden = true; fab.hidden = false; document.body.classList.remove('chant-open');
     fromBtns.splice(0).forEach(b => b.remove());
   };
-  fab.addEventListener('click', open);
+  fab.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    settings.mode = synth ? b.dataset.mode : 'chant'; $('.cb-mode').value = settings.mode; save();
+    open(); runFrom(0);
+  }));
   $('.cb-close').addEventListener('click', close);
 }
