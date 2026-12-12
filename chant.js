@@ -111,7 +111,11 @@ export async function init({ base, path }) {
   $('.cb-mode').addEventListener('change', e => { settings.mode = e.target.value; save(); });
   $('.cb-repeat').addEventListener('change', e => { settings.repeat = +e.target.value; save(); });
   $('.cb-voice').addEventListener('change', e => { settings.voice = e.target.value; save(); });
-  $('.cb-rate').addEventListener('input', e => { settings.rate = +e.target.value; $('.cb-rate-v').textContent = settings.rate + '×'; save(); });
+  $('.cb-rate').addEventListener('input', e => {
+    settings.rate = +e.target.value; $('.cb-rate-v').textContent = settings.rate + '×'; save();
+    // A spoken sentence can't change speed while it is being read: start the sentence again at the new speed.
+    if (playing && !paused && phase === 'speech') { clearTimeout(rateTimer); rateTimer = setTimeout(() => { respeak = true; synth?.cancel(); }, 250); }
+  });
   $('.cb-crate').addEventListener('input', e => {
     settings.chantRate = +e.target.value; $('.cb-crate-v').textContent = settings.chantRate + '×'; save();
     audio.playbackRate = settings.chantRate;      // takes effect at once, also mid-shloka
@@ -121,7 +125,7 @@ export async function init({ base, path }) {
   // ---- Playback engine ----
   const audio = new Audio(); audio.preload = 'auto';
   let index = 0, playing = false, paused = false, run = 0, phase = '';
-  let resumeWaiters = [], cancelers = new Set(), wake = null;
+  let resumeWaiters = [], cancelers = new Set(), wake = null, respeak = false, rateTimer = 0;
   const waitIfPaused = () => paused ? new Promise(r => resumeWaiters.push(r)) : Promise.resolve();
   const cancelAll = () => { run++; audio.pause(); synth?.cancel(); cancelers.forEach(f => f()); cancelers.clear(); resumeWaiters.forEach(r => r()); resumeWaiters = []; };
 
@@ -158,6 +162,7 @@ export async function init({ base, path }) {
       await waitIfPaused(); if (my !== run) return;
       const ok = await speakOne(parts[k]);
       if (my !== run) return;
+      if (respeak) { respeak = false; continue; }   // speed changed -> read this sentence again
       if (ok || !paused) k++;          // interrupted by pause -> say this sentence again on resume
     }
   };
