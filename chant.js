@@ -152,7 +152,15 @@ export async function init({ base, path }) {
     audio.play().catch(() => { if (my === run) setPaused(true); });
   });
 
+  // iPhone / iPad (WebKit) only lets a page speak if speech was first started directly by a tap;
+  // the meanings start later (after a recording ends), so say an empty, silent sentence on each tap.
+  const unlockSpeech = () => {
+    if (!synth) return;
+    try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.rate = 1; synth.speak(u); } catch {}
+    if (!voices.length) fillVoices();
+  };
   const speakOne = text => new Promise(resolve => {
+    if (!voices.length) fillVoices();      // iOS fills its voice list late (and may not fire voiceschanged)
     const u = new SpeechSynthesisUtterance(text);
     const v = voices.find(x => x.name === settings.voice) || voices.find(x => x.name === $('.cb-voice').value);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN';
@@ -286,9 +294,9 @@ export async function init({ base, path }) {
   const toggle = () => { if (!playing) runFrom(index); else setPaused(!paused); };
   const stop = () => { cancelAll(); setPlaying(false); setWord(null); curItem = null; main.querySelectorAll('.chant-now, .chant-reading').forEach(e => e.classList.remove('chant-now', 'chant-reading')); };
 
-  playBtn.addEventListener('click', toggle);
-  $('.cb-next').addEventListener('click', () => runFrom(index + 1));
-  $('.cb-prev').addEventListener('click', () => runFrom(index - 1));
+  playBtn.addEventListener('click', () => { toggle(); unlockSpeech(); });
+  $('.cb-next').addEventListener('click', () => { runFrom(index + 1); unlockSpeech(); });
+  $('.cb-prev').addEventListener('click', () => { runFrom(index - 1); unlockSpeech(); });
   if ('mediaSession' in navigator) {
     try {
       navigator.mediaSession.setActionHandler('play', () => playing ? setPaused(false) : runFrom(index));
@@ -318,7 +326,7 @@ export async function init({ base, path }) {
     b.type = 'button'; b.className = 'chant-from'; b.textContent = '▶'; b.title = 'Chant from here';
     b._i = i;
     // The shloka playing now: pause / resume. Any other shloka: chant from there.
-    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (playing && index === i) setPaused(!paused); else runFrom(i); });
+    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (playing && index === i) setPaused(!paused); else runFrom(i); unlockSpeech(); });
     it.el.append(b); fromBtns.push(b);
   });
 
@@ -337,10 +345,10 @@ export async function init({ base, path }) {
   const restore = () => { mini.hidden = true; bar.hidden = false; document.body.classList.add('chant-open'); };
   $('.cb-min').addEventListener('click', minimise);
   mini.querySelector('.cm-restore').addEventListener('click', restore);
-  mini.querySelector('.cm-play').addEventListener('click', toggle);
+  mini.querySelector('.cm-play').addEventListener('click', () => { toggle(); unlockSpeech(); });
   fab.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     settings.mode = synth ? b.dataset.mode : 'chant'; $('.cb-mode').value = settings.mode; save();
-    open(); runFrom(0);
+    open(); runFrom(0); unlockSpeech();
   }));
   $('.cb-close').addEventListener('click', close);
 }
