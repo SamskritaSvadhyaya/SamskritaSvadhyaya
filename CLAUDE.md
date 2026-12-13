@@ -212,6 +212,15 @@ clip count against the chant text, copy the mp3s to `audio/bhagavad-geeta/ch-N/`
 recorded meaning ("Recorded Indian voice (all devices)", default under ⚙; works on iPhone, where the device voice
 was silent) while the page text still matches meanings.json, else the device voice. build.py's manifest and
 chant_timings.py skip `*.en.mp3`.
+Meanings can be recorded BEFORE a chapter's chants (give the folder explicitly; every page meaning is recorded as
+clip `<ch>.<n>`): Geeta ch 5-18 were recorded this way 2026-12-13 while Colab credits were out. A folder with only
+`.en.mp3` files shows no player (the manifest lists chants only) until the chants are added.
+**Automatic re-recording** (owner's request 2026-12-13, she keeps revising meanings): `.github/workflows/record-meanings.yml`
+runs after every push that changes a page (laptop button) and after every "Update website" run (phone button,
+workflow_run, since GITHUB_TOKEN pushes trigger nothing): `meaning_audio.py --check` (no voice needed; output todo=N),
+and only if N > 0 installs Kokoro (CPU torch + espeak-ng, HF cache) on GitHub, records the changed meanings, commits
+`audio/` (no attribution) and requests a Pages build. Until it finishes (a few minutes) the player uses the device voice
+for the edited shlokas.
 
 ## Copyright and licence
 

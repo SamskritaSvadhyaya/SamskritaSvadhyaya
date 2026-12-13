@@ -1,6 +1,6 @@
 """Recorded English meanings for the chanting player ("♪ Chant + meaning").
 
-For each chapter folder under audio/ that has chant recordings, reads every shloka's
+For each chapter folder under audio/ that has chant recordings or recorded meanings, reads every shloka's
 "Simple meaning" paragraph from the chapter page and records it with the free Kokoro voice
 (Apache-2.0; owner's choice 2026-12-12: hf_alpha, an Indian woman's voice, reading English):
     audio/<chapter>/<clip>.en.mp3      one per shloka
@@ -10,13 +10,21 @@ Only meanings that are new or changed are recorded again, so re-run it after a m
 
 Usage (needs kokoro + soundfile, e.g. the scratch kvenv; runs on the laptop CPU, ~1 s per second
 of speech):
-    python meaning_audio.py [chapter-dir ...]       default: every audio/ folder with chants
+    python meaning_audio.py [chapter-dir ...]       default: every audio/ folder with chants or meanings
+    python meaning_audio.py --check                 only print how many need recording (sets the
+                                                    GitHub output todo=N when run in a workflow)
+A chapter can be recorded before its chants exist (give its folder, e.g. audio/bhagavad-geeta/ch-5):
+then every shloka meaning on the page is recorded, as clip "<ch>.<n>" like the chants will be named.
+The "Record meanings" GitHub workflow runs this after every website update, so edited meanings are
+re-recorded automatically.
 """
-import html, json, re, sys
+import html, json, os, re, sys
 from pathlib import Path
 
-import numpy as np
-import soundfile as sf
+CHECK = '--check' in sys.argv        # only count what needs recording (no voice needed)
+if not CHECK:
+    import numpy as np
+    import soundfile as sf
 
 ROOT = Path(__file__).resolve().parent
 VOICE, LANG, SPEED, SR = 'hf_alpha', 'a', 0.95, 24000
@@ -65,20 +73,29 @@ def speakable(t):
 
 
 def main():
-    dirs = [Path(d).resolve() for d in sys.argv[1:]] or sorted({p.parent for p in (ROOT / 'audio').rglob('*.mp3')})
-    pipe = None
+    dirs = [Path(d).resolve() for d in sys.argv[1:] if d != '--check'] or sorted(
+        {p.parent for p in (ROOT / 'audio').rglob('*.mp3')} | {p.parent for p in (ROOT / 'audio').rglob('meanings.json')})
+    pipe, total = None, 0
     for d in dirs:
         page = ROOT / d.relative_to(ROOT / 'audio') / 'index.html'
         if not page.exists():
             print('no page for', d); continue
         chants = {p.name[:-4] for p in d.glob('*.mp3') if not p.name.endswith('.en.mp3')}
-        want = {k: v for k, v in page_meanings(page).items() if k in chants}
+        want = page_meanings(page)
+        if chants:                                           # chants recorded: only shlokas that have one
+            want = {k: v for k, v in want.items() if k in chants}
         f = d / 'meanings.json'
         done = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
         todo = [k for k in want if done.get(k) != want[k] or not (d / f'{k}.en.mp3').exists()]
+        total += len(todo) + len(set(done) - set(want))
+        if CHECK:
+            if todo: print(f'{d.relative_to(ROOT).as_posix()}: {len(todo)} to record:', ' '.join(todo))
+            continue
+        d.mkdir(parents=True, exist_ok=True)
         for k in list(done):                                 # meaning removed from the page
             if k not in want:
                 done.pop(k); (d / f'{k}.en.mp3').unlink(missing_ok=True)
+                f.write_text(json.dumps(done, ensure_ascii=False, indent=0, sort_keys=True) + '\n', encoding='utf-8')
         print(f'{d.relative_to(ROOT).as_posix()}: {len(want)} meanings, {len(todo)} to record')
         for i, k in enumerate(sorted(todo, key=lambda x: [int(p) for p in x.split('.')]), 1):
             if pipe is None:
@@ -90,6 +107,11 @@ def main():
             done[k] = want[k]
             f.write_text(json.dumps(done, ensure_ascii=False, indent=0, sort_keys=True) + '\n', encoding='utf-8')
             print(f'  [{i}/{len(todo)}] {k} {len(audio)/SR:.1f}s', flush=True)
+    if CHECK:
+        print(total, 'meaning recording(s) to make or remove')
+        if os.environ.get('GITHUB_OUTPUT'):
+            with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+                f.write(f'todo={total}\n')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,73 @@
+# Keeps the chanting player's recorded English meanings in step with the pages.
+# After every website update (laptop button = a push; phone button = the "Update website" run),
+# meaning_audio.py re-records only the "Simple meaning"s that were edited or added, then publishes.
+name: Record meanings
+
+on:
+  push:
+    branches: [main]
+    paths: ["**/index.html"]
+  workflow_run:
+    workflows: ["Update website"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: record-meanings
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Anything to record?
+        id: check
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python meaning_audio.py --check
+
+      - name: Cache the voice
+        if: steps.check.outputs.todo != '0'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: kokoro-82m-v1
+
+      - name: Install the voice (Kokoro, free)
+        if: steps.check.outputs.todo != '0'
+        run: |
+          sudo apt-get install -y -q espeak-ng > /dev/null
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q kokoro==0.9.4 misaki==0.9.4 soundfile numpy
+
+      - name: Record
+        if: steps.check.outputs.todo != '0'
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python meaning_audio.py
+
+      - name: Publish
+        if: steps.check.outputs.todo != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain audio)" ]; then echo "Nothing changed."; exit 0; fi
+          git config user.name "Samskrita Svadhyaya"
+          git config user.email "${{ github.repository_owner }}@users.noreply.github.com"
+          git add audio
+          git commit -q -m "Recorded English meanings updated (chanting player)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null || true
