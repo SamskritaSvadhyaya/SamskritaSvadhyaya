@@ -166,7 +166,7 @@ def main():
         f = d / 'timings.json'
         old = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
         new = {}
-        for mp3 in sorted(d.glob('*.mp3')):
+        for mp3 in sorted(m for m in d.glob('*.mp3') if not m.name.endswith('.en.mp3')):
             cid = mp3.stem
             if cid in old and f.exists() and mp3.stat().st_mtime <= f.stat().st_mtime:
                 new[cid] = old[cid]; continue

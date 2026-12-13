@@ -7,7 +7,7 @@
 
 const SETTINGS_KEY = 'ss-chant';
 const load = () => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { return {}; } };
-const settings = Object.assign({ mode: 'both', repeat: 1, rate: 0.95, voice: '', chantRate: 1 }, load());
+const settings = Object.assign({ mode: 'both', repeat: 1, rate: 0.95, voice: '', chantRate: 1, rec: true }, load());
 const save = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} };
 
 const centred = p => /text-align:\s*center/.test(p.getAttribute('style') || '');
@@ -45,10 +45,17 @@ export async function init({ base, path }) {
 
   let timings = {};
   try { timings = await (await fetch(base + 'audio/' + path + 'timings.json', { cache: 'no-cache' })).json(); } catch {}
+  // Recorded English meanings (meaning_audio.py): <clip>.en.mp3, used while the page's meaning
+  // still matches the text that was recorded (meanings.json).
+  let recorded = {};
+  try { recorded = await (await fetch(base + 'audio/' + path + 'meanings.json', { cache: 'no-cache' })).json(); } catch {}
+  const letters = t => (t || '').replace(/[^A-Za-z0-9]/g, '').toLowerCase();
 
   const items = clips.map(id => {
     const { el, meaning } = findElements(main, id);
-    return { id, src: base + 'audio/' + path + id + '.mp3', el, meaning, text: meaningText(meaning) };
+    const text = meaningText(meaning);
+    const rec = recorded[id] && letters(recorded[id]) === letters(text) ? base + 'audio/' + path + id + '.en.mp3' : null;
+    return { id, src: base + 'audio/' + path + id + '.mp3', el, meaning, text, rec };
   });
   const labelOf = it => {
     const part = it.id.split('.').slice(1).join('.');
@@ -84,7 +91,7 @@ export async function init({ base, path }) {
       <label>Meaning voice <select class="cb-voice"></select></label>
       <label>Chant speed <input class="cb-crate" type="range" min="0.7" max="1.3" step="0.05"> <span class="cb-crate-v"></span></label>
       <label>Meaning speed <input class="cb-rate" type="range" min="0.6" max="1.4" step="0.05"> <span class="cb-rate-v"></span></label>
-      <span class="cb-credit">Chant: Vāgdhenu (Prof. Prathosh A P, IISc). Meanings: your device's voice.</span>
+      <span class="cb-credit">Chant: Vāgdhenu (Prof. Prathosh A P, IISc). Meanings: recorded with the free Kokoro voice, or your device's voice.</span>
     </div>`;
   document.body.append(bar);
   // Minimised player: a small corner button with play/pause, the shloka number and "restore".
@@ -103,34 +110,41 @@ export async function init({ base, path }) {
 
   // Voices (they load asynchronously in Chrome).
   const synth = window.speechSynthesis;
+  const hasRec = items.some(it => it.rec);
   let voices = [];
   const fillVoices = () => {
-    if (!synth) return;
-    voices = synth.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
+    if (!synth && !hasRec) return;
+    voices = (synth ? synth.getVoices() : []).filter(v => /^en(-|_|$)/i.test(v.lang));
     // Prefer an Indian English voice (e.g. "Google English (India)", "Microsoft Heera/Ravi", "Rishi"),
     // and among those a natural-sounding one; the reader can choose another under ⚙.
     voices.sort((a, b) => (/en[-_]IN/i.test(b.lang) - /en[-_]IN/i.test(a.lang)) || (/natural|online|google|enhanced|premium/i.test(b.name) - /natural|online|google|enhanced|premium/i.test(a.name)));
     const sel = $('.cb-voice'); sel.innerHTML = '';
+    if (hasRec) sel.add(new Option('Recorded Indian voice (all devices)', '__rec'));
     voices.forEach(v => sel.add(new Option(`${v.name}${/en[-_]IN/i.test(v.lang) ? ' (Indian English)' : ' (' + v.lang + ')'}`, v.name)));
     const pick = voices.find(v => v.name === settings.voice) || voices.find(v => /en[-_]IN/i.test(v.lang))
       || voices.find(v => /en[-_]GB/i.test(v.lang)) || voices[0];
-    if (pick) sel.value = pick.name;
+    if (hasRec && settings.rec) sel.value = '__rec';
+    else if (pick) sel.value = pick.name;
   };
   fillVoices();
   if (synth) synth.addEventListener?.('voiceschanged', fillVoices);
-  if (!synth) { $('.cb-mode').value = settings.mode = 'chant'; $('.cb-mode').disabled = true; }
+  if (!synth && !hasRec) { $('.cb-mode').value = settings.mode = 'chant'; $('.cb-mode').disabled = true; }
 
   $('.cb-mode').addEventListener('change', e => { settings.mode = e.target.value; save(); });
   $('.cb-repeat').addEventListener('change', e => { settings.repeat = +e.target.value; save(); });
-  $('.cb-voice').addEventListener('change', e => { settings.voice = e.target.value; save(); });
+  $('.cb-voice').addEventListener('change', e => {
+    if (e.target.value === '__rec') settings.rec = true; else { settings.rec = false; settings.voice = e.target.value; }
+    save();
+  });
   $('.cb-rate').addEventListener('input', e => {
     settings.rate = +e.target.value; $('.cb-rate-v').textContent = settings.rate + '×'; save();
     // A spoken sentence can't change speed while it is being read: start the sentence again at the new speed.
+    if (phase === 'meaning') audio.playbackRate = settings.rate;
     if (playing && !paused && phase === 'speech') { clearTimeout(rateTimer); rateTimer = setTimeout(() => { respeak = true; synth?.cancel(); }, 250); }
   });
   $('.cb-crate').addEventListener('input', e => {
     settings.chantRate = +e.target.value; $('.cb-crate-v').textContent = settings.chantRate + '×'; save();
-    audio.playbackRate = settings.chantRate;      // takes effect at once, also mid-shloka
+    if (phase === 'audio') audio.playbackRate = settings.chantRate;      // takes effect at once, also mid-shloka
   });
   $('.cb-gear').addEventListener('click', () => { sets.hidden = !sets.hidden; $('.cb-gear').setAttribute('aria-expanded', String(!sets.hidden)); });
 
@@ -141,14 +155,20 @@ export async function init({ base, path }) {
   const waitIfPaused = () => paused ? new Promise(r => resumeWaiters.push(r)) : Promise.resolve();
   const cancelAll = () => { run++; audio.pause(); synth?.cancel(); cancelers.forEach(f => f()); cancelers.clear(); resumeWaiters.forEach(r => r()); resumeWaiters = []; };
 
-  const playAudio = (src, my) => new Promise(resolve => {
-    const done = () => { cancelers.delete(done); audio.onended = audio.onerror = null; resolve(); };
+  // kind 'audio' = chant recording, 'meaning' = recorded English meaning. Resolves false if it failed.
+  const playAudio = (src, my, kind = 'audio') => new Promise(resolve => {
+    let ok = true;
+    const done = () => { cancelers.delete(done); audio.onended = audio.onerror = null; resolve(ok); };
     cancelers.add(done);
     audio.onended = done;
-    audio.onerror = () => { nowEl.textContent = labelOf(items[index]) + ' (recording not found)'; setTimeout(done, 800); };
-    audio.src = src; phase = 'audio';
+    audio.onerror = () => {
+      ok = false;
+      if (kind === 'meaning') return done();
+      nowEl.textContent = labelOf(items[index]) + ' (recording not found)'; setTimeout(done, 800);
+    };
+    audio.src = src; phase = kind;
     audio.preservesPitch = audio.mozPreservesPitch = audio.webkitPreservesPitch = true;   // slower/faster, same pitch
-    audio.defaultPlaybackRate = audio.playbackRate = settings.chantRate;
+    audio.defaultPlaybackRate = audio.playbackRate = kind === 'meaning' ? settings.rate : settings.chantRate;
     audio.play().catch(() => { if (my === run) setPaused(true); });
   });
 
@@ -270,10 +290,14 @@ export async function init({ base, path }) {
         if (r + 1 < settings.repeat) await pauseFor(500, my);
       }
       if (my !== run) return;
-      if (settings.mode === 'both' && it.text && synth) {
+      const useRec = it.rec && (settings.rec || !synth);
+      if (settings.mode === 'both' && it.text && (synth || useRec)) {
         await pauseFor(350, my); if (my !== run) return;
         it.meaning?.classList.add('chant-reading');
-        await speak(it.text, my);
+        let played = false;
+        if (useRec) { await waitIfPaused(); if (my !== run) return; played = await playAudio(it.rec, my, 'meaning'); }
+        if (my !== run) return;
+        if (!played && synth) await speak(it.text, my);
         it.meaning?.classList.remove('chant-reading');
       }
       if (my !== run) return;
@@ -299,7 +323,7 @@ export async function init({ base, path }) {
     playBtn.textContent = on ? '▶' : '⏸'; playBtn.setAttribute('aria-label', on ? 'Play' : 'Pause'); syncFromBtns();
     if (on) { audio.pause(); synth?.cancel(); keepAwake(false); }
     else {
-      if (phase === 'audio' && audio.src && !audio.ended) audio.play().catch(() => {});
+      if ((phase === 'audio' || phase === 'meaning') && audio.src && !audio.ended) audio.play().catch(() => {});
       resumeWaiters.forEach(r => r()); resumeWaiters = []; keepAwake(true);
     }
   }

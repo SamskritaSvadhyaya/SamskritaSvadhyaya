@@ -206,7 +206,12 @@ plays, a faint underline follows the word being chanted, from `audio/<chapter>/t
 numpy + soundfile, e.g. scratch kvenv; chant text = owner's `Documents/Chanting/geeta_chant_text.json`, the list the
 notebook chanted). **Adding a chapter's recordings**: the owner zips the Drive "ch-N" folder to Downloads; check the
 clip count against the chant text, copy the mp3s to `audio/bhagavad-geeta/ch-N/`, run chant_timings.py, then
-`build.py home`, commit, push.
+`build.py home`, commit, push. Then record its English meanings: `python meaning_audio.py audio/bhagavad-geeta/ch-N`
+(scratch kvenv; Kokoro voice hf_alpha = Indian woman, owner's choice 2026-12-12; writes `<clip>.en.mp3` +
+`meanings.json`; re-run after a meaning is edited - only changed ones are re-recorded). The player plays the
+recorded meaning ("Recorded Indian voice (all devices)", default under ⚙; works on iPhone, where the device voice
+was silent) while the page text still matches meanings.json, else the device voice. build.py's manifest and
+chant_timings.py skip `*.en.mp3`.
 
 ## Copyright and licence
 

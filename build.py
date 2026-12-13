@@ -811,9 +811,10 @@ def audio_manifest():
         return order.get(part) or ((2, int(part)) if part.isdigit() else (2, 10**6))
 
     out = {}
-    for d in sorted({p.parent for p in root.rglob("*.mp3")}):
+    chant = lambda p: not p.name.endswith(".en.mp3")      # <clip>.en.mp3 = recorded English meaning
+    for d in sorted({p.parent for p in root.rglob("*.mp3") if chant(p)}):
         rel = d.relative_to(root).as_posix() + "/"
-        out[rel] = sorted((p.stem for p in d.glob("*.mp3")), key=key)
+        out[rel] = sorted((p.stem for p in d.glob("*.mp3") if chant(p)), key=key)
     text = json.dumps(out, ensure_ascii=False, indent=0, sort_keys=True) + "\n"
     f = root / "manifest.json"
     if not f.exists() or f.read_text(encoding="utf-8") != text:
