@@ -159,19 +159,31 @@ export async function init({ base, path }) {
     try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.rate = 1; synth.speak(u); } catch {}
     if (!voices.length) fillVoices();
   };
-  const speakOne = text => new Promise(resolve => {
+  let speechFails = 0;
+  const speakOne = (text, plain = false) => new Promise(resolve => {
     if (!voices.length) fillVoices();      // iOS fills its voice list late (and may not fire voiceschanged)
     const u = new SpeechSynthesisUtterance(text);
-    const v = voices.find(x => x.name === settings.voice) || voices.find(x => x.name === $('.cb-voice').value);
-    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN';
+    const v = plain ? null : (voices.find(x => x.name === settings.voice) || voices.find(x => x.name === $('.cb-voice').value));
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = plain ? 'en-US' : 'en-IN';
     u.rate = settings.rate;
-    let ok = false, finished = false;
+    let ok = false, finished = false, started = false;
     // Safety net: some devices never fire onend (no voice, stuck engine) -> move on anyway.
-    const guard = setTimeout(() => { ok = true; done(); }, 4000 + text.length * 110 / settings.rate);
-    const done = () => { if (finished) return; finished = true; clearTimeout(guard); cancelers.delete(done); resolve(ok); };
+    const guard = setTimeout(() => { ok = started; done(started ? '' : 'no-start'); }, 4000 + text.length * 110 / settings.rate);
+    const startGuard = setTimeout(() => { if (!started && !paused) done('did not start'); }, 4000);
+    const done = (err = '') => {
+      if (finished) return; finished = true; clearTimeout(guard); clearTimeout(startGuard); cancelers.delete(done);
+      if (err && err !== 'interrupted' && err !== 'canceled' && !paused && !respeak) {
+        speechFails++;
+        nowEl.textContent = 'Meaning voice problem: ' + err + (plain ? '' : ' (trying the default voice)');
+        if (!plain) { speakOne(text, true).then(resolve); return; }
+      }
+      resolve(ok);
+    };
+    u.onstart = () => { started = true; };
     u.onend = () => { ok = true; done(); };
-    u.onerror = done;
+    u.onerror = e => done(e?.error || 'error');
     cancelers.add(done);
+    try { synth.resume(); } catch {}          // iOS/Android can leave speech stuck in "paused"
     synth.speak(u);
   });
 
