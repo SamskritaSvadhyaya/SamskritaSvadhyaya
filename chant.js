@@ -220,7 +220,7 @@ export async function init({ base, path }) {
   };
   const highlight = (it, scroll = true) => {
     main.querySelectorAll('.chant-now, .chant-reading').forEach(e => e.classList.remove('chant-now', 'chant-reading'));
-    setWord(null); curItem = it; timeWords(it);
+    setWord(null); curItem = it; timeWords(it); syncFromBtns();
     if (it.el) { it.el.classList.add('chant-now'); if (scroll) it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     nowEl.textContent = `${labelOf(it)}  ·  ${index + 1} of ${items.length}`;
     if ('mediaSession' in navigator) {
@@ -263,11 +263,11 @@ export async function init({ base, path }) {
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && playing && !paused) keepAwake(true); });
 
-  function setPlaying(on) { playing = on; paused = false; playBtn.textContent = on ? '⏸' : '▶'; playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play'); keepAwake(on); }
+  function setPlaying(on) { playing = on; paused = false; playBtn.textContent = on ? '⏸' : '▶'; playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play'); keepAwake(on); syncFromBtns(); }
   function setPaused(on) {
     if (!playing) return;
     paused = on;
-    playBtn.textContent = on ? '▶' : '⏸'; playBtn.setAttribute('aria-label', on ? 'Play' : 'Pause');
+    playBtn.textContent = on ? '▶' : '⏸'; playBtn.setAttribute('aria-label', on ? 'Play' : 'Pause'); syncFromBtns();
     if (on) { audio.pause(); synth?.cancel(); keepAwake(false); }
     else {
       if (phase === 'audio' && audio.src && !audio.ended) audio.play().catch(() => {});
@@ -289,13 +289,20 @@ export async function init({ base, path }) {
     } catch {}
   }
 
-  // "▶" buttons on each shloka (while the player is open): start from that shloka.
+  // "▶" buttons on each shloka (while the player is open): start from that shloka; on the shloka
+  // being chanted it shows ⏸ and pauses / resumes.
   const fromBtns = [];
+  const syncFromBtns = () => fromBtns.forEach(b => {
+    const on = playing && !paused && index === b._i;
+    b.textContent = on ? '⏸' : '▶'; b.title = on ? 'Pause' : (playing && paused && index === b._i ? 'Resume' : 'Chant from here');
+  });
   const addFromButtons = () => items.forEach((it, i) => {
     if (!it.el) return;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chant-from'; b.textContent = '▶'; b.title = 'Chant from here';
-    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); runFrom(i); });
+    b._i = i;
+    // The shloka playing now: pause / resume. Any other shloka: chant from there.
+    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (playing && index === i) setPaused(!paused); else runFrom(i); });
     it.el.append(b); fromBtns.push(b);
   });
 
