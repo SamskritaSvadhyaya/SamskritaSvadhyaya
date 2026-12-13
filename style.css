@@ -1446,6 +1446,18 @@ html, body { overflow-x: clip; }
 .chant-bar .cb-credit { flex-basis: 100%; font-size: .8rem; font-style: italic; }
 body.chant-open { padding-bottom: 5.5rem; }
 .content p.chant-now { background: color-mix(in srgb, var(--gold) 22%, transparent); border-radius: 6px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 22%, transparent); scroll-margin: 90px; }
+.chant-mini {
+  position: fixed; right: 1.1rem; bottom: 1.1rem; z-index: 60; display: flex; align-items: center; gap: .35rem;
+  background: var(--bg-card); border: 2px solid var(--gold); border-radius: 999px; padding: .3rem .4rem; box-shadow: var(--shadow);
+  font-family: var(--read);
+}
+.chant-mini[hidden] { display: none; }
+.chant-mini button {
+  font: inherit; font-size: 1.1rem; line-height: 1; color: var(--ink); background: transparent;
+  border: 1px solid var(--rule); border-radius: 999px; width: 2.3rem; height: 2.3rem; cursor: pointer;
+}
+.chant-mini .cm-play { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chant-mini .cm-now { font-size: .95rem; min-width: 2.5rem; text-align: center; color: var(--ink); }
 .content p .cw.chant-word { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 .content p.chant-reading { background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 6px; }
 .content .chant-from {
@@ -1454,4 +1466,4 @@ body.chant-open { padding-bottom: 5.5rem; }
   padding: .2rem .45rem; cursor: pointer;
 }
 .content .chant-from:hover { border-color: var(--accent); }
-@media print { .chant-fab, .chant-bar, .chant-from { display: none !important; } }
+@media print { .chant-fab, .chant-bar, .chant-mini, .chant-from { display: none !important; } }

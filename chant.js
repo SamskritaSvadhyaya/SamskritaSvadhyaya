@@ -73,6 +73,7 @@ export async function init({ base, path }) {
       <button type="button" class="cb-next" title="Next shloka" aria-label="Next">⏭</button>
       <span class="cb-now" aria-live="polite"></span>
       <button type="button" class="cb-gear" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button>
+      <button type="button" class="cb-min" title="Minimise (chanting continues)" aria-label="Minimise">–</button>
       <button type="button" class="cb-close" title="Close the player" aria-label="Close">✕</button>
     </div>
     <div class="cb-settings" hidden>
@@ -86,6 +87,14 @@ export async function init({ base, path }) {
       <span class="cb-credit">Chant: Vāgdhenu (Prof. Prathosh A P, IISc). Meanings: your device's voice.</span>
     </div>`;
   document.body.append(bar);
+  // Minimised player: a small corner button with play/pause, the shloka number and "restore".
+  const mini = document.createElement('div');
+  mini.className = 'chant-mini'; mini.hidden = true;
+  mini.innerHTML = `
+    <button type="button" class="cm-play" aria-label="Play">▶</button>
+    <span class="cm-now"></span>
+    <button type="button" class="cm-restore" title="Show the player" aria-label="Show the player">▢</button>`;
+  document.body.append(mini);
   const $ = s => bar.querySelector(s);
   const playBtn = $('.cb-play'), nowEl = $('.cb-now'), sets = $('.cb-settings');
   $('.cb-mode').value = settings.mode; $('.cb-repeat').value = String(settings.repeat);
@@ -292,7 +301,14 @@ export async function init({ base, path }) {
   // "▶" buttons on each shloka (while the player is open): start from that shloka; on the shloka
   // being chanted it shows ⏸ and pauses / resumes.
   const fromBtns = [];
-  const syncFromBtns = () => fromBtns.forEach(b => {
+  const syncMini = () => {
+    const on = playing && !paused;
+    mini.querySelector('.cm-play').textContent = on ? '⏸' : '▶';
+    mini.querySelector('.cm-play').setAttribute('aria-label', on ? 'Pause' : 'Play');
+    const it = items[index]; const part = it ? it.id.split('.').slice(1).join('.') : '';
+    mini.querySelector('.cm-now').textContent = !playing ? '♪' : /^\d/.test(part) ? it.id : part === 'dhyana' ? 'Prayer' : part === 'title' ? 'Title' : 'Closing';
+  };
+  const syncFromBtns = () => syncMini() || fromBtns.forEach(b => {
     const on = playing && !paused && index === b._i;
     b.textContent = on ? '⏸' : '▶'; b.title = on ? 'Pause' : (playing && paused && index === b._i ? 'Resume' : 'Chant from here');
   });
@@ -313,10 +329,15 @@ export async function init({ base, path }) {
     nowEl.textContent = `${items.length} recordings · press ▶ or a ▶ beside any shloka`;
   };
   const close = () => {
-    stop(); bar.hidden = true; fab.hidden = false; document.body.classList.remove('chant-open');
+    stop(); bar.hidden = true; mini.hidden = true; fab.hidden = false; document.body.classList.remove('chant-open');
     fromBtns.splice(0).forEach(b => b.remove());
     cancelAnimationFrame(raf); raf = 0;
   };
+  const minimise = () => { bar.hidden = true; sets.hidden = true; $('.cb-gear').setAttribute('aria-expanded', 'false'); mini.hidden = false; document.body.classList.remove('chant-open'); syncMini(); };
+  const restore = () => { mini.hidden = true; bar.hidden = false; document.body.classList.add('chant-open'); };
+  $('.cb-min').addEventListener('click', minimise);
+  mini.querySelector('.cm-restore').addEventListener('click', restore);
+  mini.querySelector('.cm-play').addEventListener('click', toggle);
   fab.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     settings.mode = synth ? b.dataset.mode : 'chant'; $('.cb-mode').value = settings.mode; save();
     open(); runFrom(0);
