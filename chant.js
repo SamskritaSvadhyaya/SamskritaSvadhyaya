@@ -18,7 +18,12 @@ function findElements(main, id) {
   const [, part] = id.match(/^\d+\.(.+)$/) || [];
   if (part === 'dhyana') return { el: cps.find(p => /कृष्णाय\s*वासुदेवाय/.test(p.textContent)) };
   if (part === 'title') return { el: cps.find(p => /योगो\s*नाम\s*(अथ\s*)?\S*ध्यायः/.test(p.textContent) && !/तत्सदिति/.test(p.textContent)) };
-  if (part === 'end') return { el: cps.find(p => /तत्सदिति/.test(p.textContent)) };
+  if (part === 'end') {
+    // Closing colophon, plus the "॥ सर्वं श्रीकृष्णार्पणमस्तु ॥" line under it (chanted in the same clip).
+    const el = cps.find(p => /तत्सदिति/.test(p.textContent));
+    const extra = el && cps.slice(cps.indexOf(el) + 1, cps.indexOf(el) + 3).find(p => /कृष्णार्पणमस्तु/.test(p.textContent));
+    return { el, extra };
+  }
   const re = new RegExp('॥\\s*' + id.replace(/\./g, '\\.') + '\\s*॥');
   const el = cps.find(p => re.test(p.textContent));
   if (!el) return {};
@@ -52,10 +57,10 @@ export async function init({ base, path }) {
   const letters = t => (t || '').replace(/[^A-Za-z0-9]/g, '').toLowerCase();
 
   const items = clips.map(id => {
-    const { el, meaning } = findElements(main, id);
+    const { el, meaning, extra } = findElements(main, id);
     const text = meaningText(meaning);
     const rec = recorded[id] && letters(recorded[id]) === letters(text) ? base + 'audio/' + path + id + '.en.mp3' : null;
-    return { id, src: base + 'audio/' + path + id + '.mp3', el, meaning, text, rec };
+    return { id, src: base + 'audio/' + path + id + '.mp3', el, extra, meaning, text, rec };
   });
   const labelOf = it => {
     const part = it.id.split('.').slice(1).join('.');
@@ -246,7 +251,7 @@ export async function init({ base, path }) {
     if (it.words !== undefined) return it.words;
     const t = timings[it.id];
     if (!t || !it.el) return (it.words = null);
-    const spans = wordSpans(it.el), words = [];
+    const spans = [...wordSpans(it.el), ...(it.extra ? wordSpans(it.extra) : [])], words = [];
     let j = 0;
     spans.forEach(sp => {
       const w = norm(sp.textContent);
@@ -270,7 +275,7 @@ export async function init({ base, path }) {
   const highlight = (it, scroll = true) => {
     main.querySelectorAll('.chant-now, .chant-reading').forEach(e => e.classList.remove('chant-now', 'chant-reading'));
     setWord(null); curItem = it; timeWords(it); syncFromBtns();
-    if (it.el) { it.el.classList.add('chant-now'); if (scroll) it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    if (it.el) { it.el.classList.add('chant-now'); it.extra?.classList.add('chant-now'); if (scroll) it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     nowEl.textContent = `${labelOf(it)}  ·  ${index + 1} of ${items.length}`;
     if ('mediaSession' in navigator) {
       try { navigator.mediaSession.metadata = new MediaMetadata({ title: labelOf(it), artist: 'Samskrita Svadhyaya', album: document.title }); } catch {}
