@@ -215,6 +215,13 @@ chant_timings.py skip `*.en.mp3`.
 Meanings can be recorded BEFORE a chapter's chants (give the folder explicitly; every page meaning is recorded as
 clip `<ch>.<n>`): Geeta ch 5-18 were recorded this way 2026-12-13 while Colab credits were out. A folder with only
 `.en.mp3` files shows no player (the manifest lists chants only) until the chants are added.
+**All 18 Geeta chapters chanted (2026-12-14).** Ch 8-18 + new ch 1-7 titles/endings were made on AMD Developer Cloud
+(owner's credits; MI300X GPU Droplet, Quick Start Jupyter) with `Documents/Chanting/Geeta_chanting_Vagdhenu_AMD.ipynb`
+(no git/torch on that image: downloads repos as zips, installs ROCm PyTorch, saves to chanting/, cell 7 zips per chapter,
+then she downloads one all_chants.zip; settings EXTRA_IDS / REDO). Prose lines (meter "gadya": titles, colophons) get
+`sps=0.34` (GADYA_SPS) - Vagdhenu's 0.26 swallowed syllables; colophons are split into 7 short padas ending with
+"सर्वं श्रीकृष्णार्पणमस्तु" (on every page as its own centred line; chant.js `extra` highlights it with the colophon).
+Keep geeta_chant_text.json in step with the notebook's data (chant_timings.py uses its padas). Destroy the Droplet after.
 **Automatic re-recording** (owner's request 2026-12-13, she keeps revising meanings): `.github/workflows/record-meanings.yml`
 runs after every push that changes a page (laptop button) and after every "Update website" run (phone button,
 workflow_run, since GITHUB_TOKEN pushes trigger nothing): `meaning_audio.py --check` (no voice needed; output todo=N),
