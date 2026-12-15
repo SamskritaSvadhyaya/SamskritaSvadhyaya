@@ -84,7 +84,25 @@ _DHYANA = [
 ]
 
 
+# Google's export sometimes splits one run of text into neighbouring pieces with the very
+# same formatting (seen 2026-12-14: "॥5.46.3" + "1॥"), which hid shloka numbers from the
+# shloka count, the tracker and the "Go to shloka" links. Join such pieces back together;
+# the page looks the same. Safe to re-run.
+_SAME_SPANS = re.compile(
+    r'<span style="([^"]*)">((?:<(?:strong|em)>)*)([^<]*)((?:</(?:strong|em)>)*)</span>'
+    r'<span style="\1">\2([^<]*)\4</span>')
+
+
+def merge_split_runs(html_text):
+    prev = None
+    while prev != html_text:
+        prev = html_text
+        html_text = _SAME_SPANS.sub(r'<span style="\1">\2\3\5\4</span>', html_text)
+    return html_text.replace("</strong><strong>", "").replace("</em><em>", "")
+
+
 def join_dhyana(html_text):
+    html_text = merge_split_runs(html_text)
     for pat in _DHYANA:
         html_text = pat.sub(lambda m: f"{m.group(1)}{m.group(2)}<br>{m.group(3)}</p>", html_text)
     return join_verses(html_text)
