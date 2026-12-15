@@ -608,7 +608,7 @@ body { font-family: var(--serif), var(--devanagari); }
 #to-top {
   position: fixed;
   right: 1.2rem;
-  bottom: 1.2rem;
+  bottom: calc(1.2rem + var(--chant-lift, 0px));   /* above the chanting player (chant.js sets it) */
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -619,7 +619,7 @@ body { font-family: var(--serif), var(--devanagari); }
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .25s ease, transform .25s ease, background .25s;
+  transition: opacity .25s ease, transform .25s ease, background .25s, bottom .2s ease;
   box-shadow: 0 6px 16px rgba(192, 57, 43, 0.4);
   z-index: 60;
 }

@@ -105,7 +105,7 @@ export async function init({ base, path }) {
       <label>Meaning voice <select class="cb-voice"></select></label>
       <label>Chant speed <input class="cb-crate" type="range" min="0.7" max="1.3" step="0.05"> <span class="cb-crate-v"></span></label>
       <label>Meaning speed <input class="cb-rate" type="range" min="0.6" max="1.4" step="0.05"> <span class="cb-rate-v"></span></label>
-      <span class="cb-credit">Chant: Vāgdhenu (Prof. Prathosh A P, IISc). Meanings: recorded with the free Kokoro voice, or your device's voice.</span>
+      <span class="cb-credit">Chant: Vāgdhenu (Prof. Prathosh A P, IISc). Meanings: recorded with AI4Bharat's Indic Parler-TTS (voice “Mary”), or your device's voice.</span>
     </div>`;
   document.body.append(bar);
   // Minimised player: a small corner button with play/pause, the shloka number and "restore".
@@ -116,6 +116,16 @@ export async function init({ base, path }) {
     <span class="cm-now"></span>
     <button type="button" class="cm-restore" title="Show the player" aria-label="Show the player">▢</button>`;
   document.body.append(mini);
+  // The page's "back to top" arrow sits in the same corner: lift it above whichever player part is showing.
+  const lift = () => {
+    const tops = [fab, bar, mini].filter(e => !e.hidden).map(e => e.getBoundingClientRect().top);
+    const h = tops.length ? Math.max(0, window.innerHeight - Math.min(...tops)) : 0;
+    document.documentElement.style.setProperty('--chant-lift', h + 'px');
+  };
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(lift); [fab, bar, mini].forEach(e => ro.observe(e)); }
+  new MutationObserver(lift).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  window.addEventListener('resize', lift);
+  lift();
   const $ = s => bar.querySelector(s);
   const playBtn = $('.cb-play'), nowEl = $('.cb-now'), sets = $('.cb-settings');
   $('.cb-mode').value = settings.mode; $('.cb-repeat').value = String(settings.repeat);

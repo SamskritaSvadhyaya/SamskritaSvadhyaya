@@ -72,7 +72,9 @@ Static site of Sanskrit texts, published with GitHub Pages.
   import-drive.py, or by hand-coded rules for Raghuvamsha sargas, the Eclectic KK Sarga 28, Ganapati,
   "Geeta Themes", any Kavyakusumanjali piece whose doc title = its page title (texts.json eclectic-collection chapter `title`; updates only, a NEW piece is added by Claude) and "Disclaimer and Credits" (converter reproduces `_disclaimer_body.html` exactly);
   then `build.py home`, git pull/commit/push. Refuses to start if the folder has uncommitted changes;
-  on any error it resets the folder (nothing published). CLI: `python update-website.py FILE... --no-publish`.
+  on any error it resets the folder (nothing published). **So never leave uncommitted work in the site folder
+  at the end of a turn** (it blocked her button once, 2026-12): publish it, or keep long work on a branch / in the scratchpad;
+  the refusal lists the files. CLI: `python update-website.py FILE... --no-publish`.
   The browser zip has no doc id: import-drive.py then keeps the chapter's known `doc` (synced refreshed).
   Keep it working when adding texts/patterns. Her plain-English guide is the Google Doc
   "How to update the website without Claude".

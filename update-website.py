@@ -271,9 +271,12 @@ def update_one(path, log):
 
 
 def update(paths, log, publish=True):
-    if publish and git("status", "--porcelain"):
-        raise Problem("The website folder has unpublished changes from before.\n"
-                      "Nothing was changed. Ask for help (see the guide).")
+    pending = git("status", "--porcelain") if publish else ""
+    if pending:
+        files = [l[3:] for l in pending.splitlines()]
+        raise Problem("The website folder has unpublished changes from before:\n  "
+                      + "\n  ".join(files[:5]) + (f"\n  … and {len(files) - 5} more" if len(files) > 5 else "")
+                      + "\nNothing was changed. Use the phone button instead, or ask Claude to publish or undo them.")
     if publish:
         log("Getting the latest website from GitHub…")
         git("pull", "--ff-only")
