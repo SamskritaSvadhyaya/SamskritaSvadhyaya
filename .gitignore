@@ -5,3 +5,7 @@ _unreleased/
 .import-body.html
 __pycache__/
 firestore.rules
+
+# secrets: never publish (owner keeps her Hugging Face token note here)
+*token*.txt
+*.token

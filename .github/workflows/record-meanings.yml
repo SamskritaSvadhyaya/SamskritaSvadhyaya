@@ -1,6 +1,8 @@
 # Keeps the chanting player's recorded English meanings in step with the pages.
 # After every website update (laptop button = a push; phone button = the "Update website" run),
-# meaning_audio.py re-records only the "Simple meaning"s that were edited or added, then publishes.
+# meaning_audio.py re-records only the "Simple meaning"s that were edited or added (voice "Mary", AI4Bharat
+# Indic Parler-TTS, on the runner's CPU: about a minute each), then publishes. Narayaneeyam/Sundarakanda
+# recordings go to the Hugging Face dataset; the repository secret HF_TOKEN is the owner's write token.
 name: Record meanings
 
 on:
@@ -23,7 +25,7 @@ concurrency:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,19 +46,21 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
-          key: kokoro-82m-v1
+          key: indic-parler-tts-v1
 
-      - name: Install the voice (Kokoro, free)
+      - name: Install the voice (AI4Bharat Indic Parler-TTS, voice "Mary")
         if: steps.check.outputs.todo != '0'
         run: |
-          sudo apt-get install -y -q espeak-ng > /dev/null
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -q kokoro==0.9.4 misaki==0.9.4 soundfile numpy
+          pip install -q --no-deps https://github.com/huggingface/parler-tts/archive/refs/heads/main.zip
+          pip install -q "transformers==4.46.1" sentencepiece descript-audio-codec descript-audiotools soundfile numpy huggingface_hub
+          pip install -q -U "protobuf>=5.26"
 
       - name: Record
         if: steps.check.outputs.todo != '0'
         env:
           PYTHONIOENCODING: utf-8
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}     # gated voice model + uploads to the Hugging Face dataset
         run: python meaning_audio.py
 
       - name: Publish

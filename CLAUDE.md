@@ -225,9 +225,23 @@ Keep geeta_chant_text.json in step with the notebook's data (chant_timings.py us
 **Automatic re-recording** (owner's request 2026-12-13, she keeps revising meanings): `.github/workflows/record-meanings.yml`
 runs after every push that changes a page (laptop button) and after every "Update website" run (phone button,
 workflow_run, since GITHUB_TOKEN pushes trigger nothing): `meaning_audio.py --check` (no voice needed; output todo=N),
-and only if N > 0 installs Kokoro (CPU torch + espeak-ng, HF cache) on GitHub, records the changed meanings, commits
-`audio/` (no attribution) and requests a Pages build. Until it finishes (a few minutes) the player uses the device voice
+and only if N > 0 installs the voice on GitHub, records the changed meanings, commits
+`audio/` (no attribution) and requests a Pages build. Until it finishes the player uses the device voice
 for the edited shlokas.
+
+**Narayaneeyam + Sundarakanda, Hugging Face, voice "Mary" (2026-12-15).** All English meanings (Geeta too) are now
+AI4Bharat Indic Parler-TTS voice "Mary" (owner's choice; gated model, her HF account accepted its terms), replacing
+Kokoro. Made on AMD with `Documents/Chanting/Chanting_AMD_HuggingFace.ipynb` (generator `tools/make_hf_nb.py`; chant
+texts `tools/extract_chants.py` -> `narayaneeyam_chant_text.json` / `sundarakanda_chant_text.json`, metre detected per
+verse; parler runs in its own venv with transformers 4.46.1, batched bf16, phrases <=120 chars - long ones drop
+syllables). Narayaneeyam/Sundarakanda mp3s (~1 GB) live in the public HF dataset `SamskritaSvadhyaya/chanting`
+(same paths as the site); the repo keeps only `audio/<chapter>/remote.json` ({base, clips}), timings.json,
+meanings.json, voice.txt. build.py turns remote.json into a manifest entry {base, clips}; chant.js plays from base.
+Geeta .en.mp3 stay in the repo. meaning_audio.py records with Parler (voice.txt "parler-mary-2"; a folder in an older
+voice is re-recorded) and uploads remote chapters' .en.mp3 to HF; the workflow needs repo secret `HF_TOKEN` (owner's
+HF write token; never ask her to paste it to Claude). Clip ids may be dotted ("5.1.12", "5.1.dhyana"): use the last
+segment. A shloka number typed oddly on a page ("॥ 4 ॥", "15. 3") makes the extractor join it to the next shloka
+(happened for N 3.4, 15.3, 16.4, 16.5): fix the doc number.
 
 ## Copyright and licence
 

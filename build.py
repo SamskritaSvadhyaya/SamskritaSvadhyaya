@@ -798,16 +798,19 @@ def doc_meta():
 
 
 def audio_manifest():
-    """audio/manifest.json for the chanting player (chant.js): chapter path -> its recordings
-    (audio/<chapter path>/<clip>.mp3, clip = "<ch>.dhyana" | "<ch>.title" | "<ch>.<n>" | "<ch>.end"),
-    in playing order. Recordings are made with the Vagdhenu Colab notebook (owner's Drive)."""
+    """audio/manifest.json for the chanting player (chant.js): chapter path -> its recordings in playing
+    order (clip = "<ch>.dhyana" | "<ch>.title" | "<ch>.<n>" | "<ch>.end"; <ch> may be dotted, e.g. "5.1").
+    Chapters whose mp3s are in audio/<chapter path>/ get a list of clips. Chapters whose mp3s live on
+    Hugging Face (too big for the site) have audio/<chapter path>/remote.json = {"base": url, "clips": [...]}
+    and get {"base", "clips"} (timings.json / meanings.json stay here). Chants: Vagdhenu (owner's Colab /
+    AMD Developer Cloud notebooks)."""
     root = ROOT / "audio"
     if not root.is_dir():
         return
     order = {"dhyana": (0, 0), "title": (1, 0), "end": (3, 0)}
 
     def key(stem):
-        part = stem.split(".", 1)[1] if "." in stem else stem
+        part = stem.split(".")[-1]
         return order.get(part) or ((2, int(part)) if part.isdigit() else (2, 10**6))
 
     out = {}
@@ -815,11 +818,16 @@ def audio_manifest():
     for d in sorted({p.parent for p in root.rglob("*.mp3") if chant(p)}):
         rel = d.relative_to(root).as_posix() + "/"
         out[rel] = sorted((p.stem for p in d.glob("*.mp3") if chant(p)), key=key)
+    for f in sorted(root.rglob("remote.json")):
+        rel = f.parent.relative_to(root).as_posix() + "/"
+        r = json.loads(f.read_text(encoding="utf-8"))
+        out[rel] = {"base": r["base"], "clips": sorted(r["clips"], key=key)}
     text = json.dumps(out, ensure_ascii=False, indent=0, sort_keys=True) + "\n"
     f = root / "manifest.json"
     if not f.exists() or f.read_text(encoding="utf-8") != text:
         f.write_text(text, encoding="utf-8")
-        print(f"Wrote audio/manifest.json ({sum(map(len, out.values()))} recordings in {len(out)} chapter(s))")
+        n = sum(len(v if isinstance(v, list) else v["clips"]) for v in out.values())
+        print(f"Wrote audio/manifest.json ({n} recordings in {len(out)} chapter(s))")
 
 
 def stamp_assets():

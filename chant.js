@@ -3,7 +3,10 @@
 // audio/manifest.json by build.py home) shloka by shloka, each followed (optionally) by its
 // "Simple meaning" read aloud by the device's English voice (speechSynthesis).
 // Clip ids: "<ch>.dhyana" / "<ch>.title" (opening prayer + title lines), "<ch>.<n>" (shloka,
-// including its "... उवाच" line), "<ch>.end" (closing colophon).
+// including its "... उवाच" line), "<ch>.end" (closing lines). <ch> may itself be dotted (Sundarakanda
+// "5.1.dhyana", shloka "5.1.12"). A manifest entry is either a list of clips (mp3s in this site's
+// audio/ folder) or {base, clips}: the mp3s live at base (the Hugging Face dataset) and only
+// timings.json / meanings.json are here.
 
 const SETTINGS_KEY = 'ss-chant';
 const load = () => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { return {}; } };
@@ -15,16 +18,20 @@ const centred = p => /text-align:\s*center/.test(p.getAttribute('style') || '');
 function findElements(main, id) {
   const ps = [...main.querySelectorAll('p')];
   const cps = ps.filter(centred);
-  const [, part] = id.match(/^\d+\.(.+)$/) || [];
-  if (part === 'dhyana') return { el: cps.find(p => /कृष्णाय\s*वासुदेवाय/.test(p.textContent)) };
+  const part = id.split('.').pop();
+  // Opening prayers: Geeta कृष्णाय वासुदेवाय…, Narayaneeyam वसुदेवसुतं देवं…, Sundarakanda मनोजवं…
+  if (part === 'dhyana') return { el: cps.find(p => /कृष्णाय\s*वासुदेवाय|वसुदेवसुतं|मनोजवं/.test(p.textContent)) };
   if (part === 'title') return { el: cps.find(p => /योगो\s*नाम\s*(अथ\s*)?\S*ध्यायः/.test(p.textContent) && !/तत्सदिति/.test(p.textContent)) };
   if (part === 'end') {
-    // Closing colophon, plus the "॥ सर्वं श्रीकृष्णार्पणमस्तु ॥" line under it (chanted in the same clip).
-    const el = cps.find(p => /तत्सदिति/.test(p.textContent));
-    const extra = el && cps.slice(cps.indexOf(el) + 1, cps.indexOf(el) + 3).find(p => /कृष्णार्पणमस्तु/.test(p.textContent));
+    // Closing lines (Geeta तत्सदिति…, Sundarakanda इत्यार्षे…), plus the "॥ सर्वं श्रीकृष्णार्पणमस्तु ॥" /
+    // "जय श्री हनुमान्" line under it (chanted in the same clip). Narayaneeyam has only that last line.
+    const done = /कृष्णार्पणमस्तु|जय\s*श्री\s*हनुमान्/;
+    const el = cps.find(p => /तत्सदिति|इत्यार्षे/.test(p.textContent)) || [...cps].reverse().find(p => done.test(p.textContent));
+    const extra = el && !done.test(el.textContent) ? cps.slice(cps.indexOf(el) + 1, cps.indexOf(el) + 4).find(p => done.test(p.textContent)) : null;
     return { el, extra };
   }
-  const re = new RegExp('॥\\s*' + id.replace(/\./g, '\\.') + '\\s*॥');
+  // The shloka's printed number (॥5.1.12॥; a slip like ।5.43.25॥ also counts; 5.1.1 never matches 5.1.12).
+  const re = new RegExp('(?<![\\d.])' + id.replace(/\./g, '\\.') + '\\s*[॥।]');
   const el = cps.find(p => re.test(p.textContent));
   if (!el) return {};
   // The shloka's "Simple meaning" paragraph: the next one before the following shloka.
@@ -45,8 +52,10 @@ export async function init({ base, path }) {
   if (!main || !('Audio' in window)) return;
   let manifest;
   try { manifest = await (await fetch(base + 'audio/manifest.json', { cache: 'no-cache' })).json(); } catch { return; }
-  const clips = manifest[path];
+  const entry = manifest[path];
+  const clips = Array.isArray(entry) ? entry : entry?.clips;
   if (!clips || !clips.length) return;
+  const mp3Base = Array.isArray(entry) ? base + 'audio/' + path : entry.base;   // where the mp3s are
 
   let timings = {};
   try { timings = await (await fetch(base + 'audio/' + path + 'timings.json', { cache: 'no-cache' })).json(); } catch {}
@@ -59,11 +68,11 @@ export async function init({ base, path }) {
   const items = clips.map(id => {
     const { el, meaning, extra } = findElements(main, id);
     const text = meaningText(meaning);
-    const rec = recorded[id] && letters(recorded[id]) === letters(text) ? base + 'audio/' + path + id + '.en.mp3' : null;
-    return { id, src: base + 'audio/' + path + id + '.mp3', el, extra, meaning, text, rec };
+    const rec = recorded[id] && letters(recorded[id]) === letters(text) ? mp3Base + id + '.en.mp3' : null;
+    return { id, src: mp3Base + id + '.mp3', el, extra, meaning, text, rec };
   });
   const labelOf = it => {
-    const part = it.id.split('.').slice(1).join('.');
+    const part = it.id.split('.').pop();
     return part === 'dhyana' ? 'Opening prayer' : part === 'title' ? 'Chapter title' : part === 'end' ? 'Closing' : 'Shloka ' + it.id;
   };
 
