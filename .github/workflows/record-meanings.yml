@@ -51,7 +51,7 @@ jobs:
       - name: Install the voice (AI4Bharat Indic Parler-TTS, voice "Mary")
         if: steps.check.outputs.todo != '0'
         run: |
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu   # CPU builds (GitHub has no GPU)
           pip install -q --no-deps https://github.com/huggingface/parler-tts/archive/refs/heads/main.zip
           pip install -q "transformers==4.46.1" sentencepiece descript-audio-codec descript-audiotools soundfile numpy huggingface_hub
           pip install -q -U "protobuf>=5.26"
