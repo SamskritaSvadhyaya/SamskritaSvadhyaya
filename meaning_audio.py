@@ -102,10 +102,16 @@ class Voice:
         return np.concatenate(out[:-1])
 
 
+# Texts that get recorded meanings (same list as chant.js MEANING_TEXTS; owner's choice 2026-12-16: only the
+# Geeta - Narayaneeyam, Sundarakanda and the Bhagavatam are chanted in Sanskrit only).
+MEANING_TEXTS = ['bhagavad-geeta']
+
+
 def chapter_dirs():
     a = ROOT / 'audio'
-    return sorted({p.parent for p in a.rglob('*.mp3')} | {p.parent for p in a.rglob('remote.json')}
-                  | {p.parent for p in a.rglob('meanings.json')})
+    found = ({p.parent for p in a.rglob('*.mp3')} | {p.parent for p in a.rglob('remote.json')}
+             | {p.parent for p in a.rglob('meanings.json')})
+    return sorted(d for d in found if d.relative_to(a).parts[0] in MEANING_TEXTS)
 
 
 def main():

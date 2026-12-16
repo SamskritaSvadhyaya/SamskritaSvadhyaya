@@ -13,6 +13,10 @@ const load = () => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) 
 const settings = Object.assign({ mode: 'both', repeat: 1, rate: 0.95, voice: '', chantRate: 1, rec: true }, load());
 const save = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} };
 
+// Texts whose English meanings are read after each shloka (owner's choice 2026-12-16: only the Geeta;
+// Narayaneeyam, Sundarakanda and the Bhagavatam are chanted in Sanskrit only).
+const MEANING_TEXTS = ['bhagavad-geeta/'];
+
 const centred = p => /text-align:\s*center/.test(p.getAttribute('style') || '');
 
 function findElements(main, id) {
@@ -76,6 +80,9 @@ export async function init({ base, path }) {
     return part === 'dhyana' ? 'Opening prayer' : part === 'title' ? 'Chapter title' : part === 'end' ? 'Closing' : 'Shloka ' + it.id;
   };
 
+  const meaningsOn = MEANING_TEXTS.some(t => path.startsWith(t));
+  const mode = () => meaningsOn ? settings.mode : 'chant';
+
   // ---- UI ----
   // Two start buttons: chant only, or chant with each shloka's meaning read in English.
   const fab = document.createElement('div');
@@ -83,6 +90,7 @@ export async function init({ base, path }) {
   fab.innerHTML = `
     <button type="button" data-mode="chant" title="Listen to the shlokas of this chapter chanted, one after another">♪ Chant</button>
     <button type="button" data-mode="both" title="Listen to each shloka chanted, followed by its meaning in English">♪ Chant + meaning</button>`;
+  if (!meaningsOn) fab.querySelector('[data-mode="both"]').remove();
   document.body.append(fab);
 
   const bar = document.createElement('div');
@@ -107,6 +115,10 @@ export async function init({ base, path }) {
       <label>Meaning speed <input class="cb-rate" type="range" min="0.6" max="1.4" step="0.05"> <span class="cb-rate-v"></span></label>
       <span class="cb-credit">Chant: Vāgdhenu (Prof. Prathosh A P, IISc). Meanings: recorded with AI4Bharat's Indic Parler-TTS (voice “Mary”), or your device's voice.</span>
     </div>`;
+  if (!meaningsOn) {                         // Sanskrit chant only: no meaning settings, plain credit
+    ['.cb-mode', '.cb-voice', '.cb-rate'].forEach(c => { bar.querySelector(c).closest('label').hidden = true; });
+    bar.querySelector('.cb-credit').textContent = 'Chant: Vāgdhenu (Prof. Prathosh A P, IISc).';
+  }
   document.body.append(bar);
   // Minimised player: a small corner button with play/pause, the shloka number and "restore".
   const mini = document.createElement('div');
@@ -128,7 +140,8 @@ export async function init({ base, path }) {
   lift();
   const $ = s => bar.querySelector(s);
   const playBtn = $('.cb-play'), nowEl = $('.cb-now'), sets = $('.cb-settings');
-  $('.cb-mode').value = settings.mode; $('.cb-repeat').value = String(settings.repeat);
+  $('.cb-mode').value = mode();
+  $('.cb-repeat').value = String(settings.repeat);
   $('.cb-rate').value = settings.rate; $('.cb-rate-v').textContent = settings.rate + '×';
   $('.cb-crate').value = settings.chantRate; $('.cb-crate-v').textContent = settings.chantRate + '×';
 
@@ -152,9 +165,9 @@ export async function init({ base, path }) {
   };
   fillVoices();
   if (synth) synth.addEventListener?.('voiceschanged', fillVoices);
-  if (!synth && !hasRec) { $('.cb-mode').value = settings.mode = 'chant'; $('.cb-mode').disabled = true; }
+  if (meaningsOn && !synth && !hasRec) { $('.cb-mode').value = settings.mode = 'chant'; $('.cb-mode').disabled = true; }
 
-  $('.cb-mode').addEventListener('change', e => { settings.mode = e.target.value; save(); });
+  if (meaningsOn) $('.cb-mode').addEventListener('change', e => { settings.mode = e.target.value; save(); });
   $('.cb-repeat').addEventListener('change', e => { settings.repeat = +e.target.value; save(); });
   $('.cb-voice').addEventListener('change', e => {
     if (e.target.value === '__rec') settings.rec = true; else { settings.rec = false; settings.voice = e.target.value; }
@@ -315,7 +328,7 @@ export async function init({ base, path }) {
       }
       if (my !== run) return;
       const useRec = it.rec && (settings.rec || !synth);
-      if (settings.mode === 'both' && it.text && (synth || useRec)) {
+      if (mode() === 'both' && it.text && (synth || useRec)) {
         await pauseFor(350, my); if (my !== run) return;
         it.meaning?.classList.add('chant-reading');
         let played = false;
@@ -407,7 +420,7 @@ export async function init({ base, path }) {
   mini.querySelector('.cm-restore').addEventListener('click', restore);
   mini.querySelector('.cm-play').addEventListener('click', () => { toggle(); unlockSpeech(); });
   fab.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-    settings.mode = synth ? b.dataset.mode : 'chant'; $('.cb-mode').value = settings.mode; save();
+    if (meaningsOn) { settings.mode = synth || hasRec ? b.dataset.mode : 'chant'; $('.cb-mode').value = settings.mode; save(); }
     open(); runFrom(0); unlockSpeech();
   }));
   $('.cb-close').addEventListener('click', close);

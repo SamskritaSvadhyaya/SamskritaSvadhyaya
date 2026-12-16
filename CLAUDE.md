@@ -232,6 +232,10 @@ and only if N > 0 installs the voice on GitHub, records the changed meanings, co
 for the edited shlokas. Mary on GitHub's CPU is ~3-5 min a meaning, so a run stops after MAX_MINUTES=240,
 publishes what it did (Publish runs `if: always()`), and starts the next run itself if it made progress.
 
+**English meanings: Geeta ONLY (owner's choice 2026-12-16).** Narayaneeyam, Sundarakanda and the Bhagavatam are
+chanted in Sanskrit only: chant.js `MEANING_TEXTS` / meaning_audio.py `MEANING_TEXTS` = ['bhagavad-geeta'] (player
+shows only "♪ Chant" elsewhere; their meanings.json/voice.txt were removed; the N/S .en.mp3 made 2026-12-15 still sit
+unused on Hugging Face).
 **Narayaneeyam + Sundarakanda, Hugging Face, voice "Mary" (2026-12-15).** All English meanings (Geeta too) are now
 AI4Bharat Indic Parler-TTS voice "Mary" (owner's choice; gated model, her HF account accepted its terms), replacing
 Kokoro. Made on AMD with `Documents/Chanting/Chanting_AMD_HuggingFace.ipynb` (generator `tools/make_hf_nb.py`; chant
