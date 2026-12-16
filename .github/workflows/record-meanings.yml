@@ -17,6 +17,7 @@ on:
 permissions:
   contents: write
   pages: write
+  actions: write      # to start the next part of a big batch
 
 concurrency:
   group: record-meanings
@@ -61,10 +62,11 @@ jobs:
         env:
           PYTHONIOENCODING: utf-8
           HF_TOKEN: ${{ secrets.HF_TOKEN }}     # gated voice model + uploads to the Hugging Face dataset
+          MAX_MINUTES: "240"                  # a big batch is recorded in parts: publish, then the next run goes on
         run: python meaning_audio.py
 
       - name: Publish
-        if: steps.check.outputs.todo != '0'
+        if: always() && steps.check.outputs.todo != '0'     # also what was done before a failure
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -75,3 +77,14 @@ jobs:
           git commit -q -m "Recorded English meanings updated (chanting player)"
           for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 10; done
           gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null || true
+
+      - name: More to record? Start the next part
+        if: always() && steps.check.outputs.todo != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          left=$(python meaning_audio.py --check | tail -1 | cut -d' ' -f1)
+          echo "$left left"
+          # go on only if this part got somewhere (no endless restarts when something is broken)
+          if [ "$left" != "0" ] && [ "$left" -lt "${{ steps.check.outputs.todo }}" ]; then gh workflow run record-meanings.yml --ref main; fi

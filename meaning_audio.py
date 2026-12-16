@@ -109,6 +109,9 @@ def chapter_dirs():
 
 
 def main():
+    import time
+    budget = float(os.environ.get('MAX_MINUTES', '0')) * 60    # stop cleanly after this long (0 = no limit)
+    t0 = time.time()
     dirs = [Path(d).resolve() for d in sys.argv[1:] if d != '--check'] or chapter_dirs()
     voice, total, api = None, 0, None
     for d in dirs:
@@ -141,6 +144,9 @@ def main():
         f.write_text(json.dumps(done, ensure_ascii=False, indent=0, sort_keys=True) + '\n', encoding='utf-8')
         print(f'{d.relative_to(ROOT).as_posix()}: {len(want)} meanings, {len(todo)} to record')
         for i, k in enumerate(sorted(todo, key=lambda x: [int(p) for p in x.split('.')]), 1):
+            if budget and time.time() - t0 > budget:
+                print('Time is up for this run; the rest is recorded in the next one.')
+                return
             import soundfile as sf
             if voice is None: voice = Voice()
             audio = voice.say(want[k])
