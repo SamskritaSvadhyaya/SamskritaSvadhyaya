@@ -229,7 +229,8 @@ runs after every push that changes a page (laptop button) and after every "Updat
 workflow_run, since GITHUB_TOKEN pushes trigger nothing): `meaning_audio.py --check` (no voice needed; output todo=N),
 and only if N > 0 installs the voice on GitHub, records the changed meanings, commits
 `audio/` (no attribution) and requests a Pages build. Until it finishes the player uses the device voice
-for the edited shlokas.
+for the edited shlokas. Mary on GitHub's CPU is ~3-5 min a meaning, so a run stops after MAX_MINUTES=240,
+publishes what it did (Publish runs `if: always()`), and starts the next run itself if it made progress.
 
 **Narayaneeyam + Sundarakanda, Hugging Face, voice "Mary" (2026-12-15).** All English meanings (Geeta too) are now
 AI4Bharat Indic Parler-TTS voice "Mary" (owner's choice; gated model, her HF account accepted its terms), replacing
