@@ -35,7 +35,8 @@ export function init({ base }) {
           </button>`).join('')}
         </div>
         <p class="quiz-note">Questions come one after another from the whole text: the meaning of a shloka,
-          or of a word in it, and questions from your Ashtadhyayi notes. Stop whenever you like.</p>
+          or of a word in it, questions from your Ashtadhyayi notes and, for the Narayaneeyam, the poet's word plays.
+          Stop whenever you like.</p>
         ${recent()}
       </div>`;
     app.querySelectorAll('.quiz-text').forEach(b => b.onclick = () => begin(index.find(t => t.k === b.dataset.k), b));
@@ -67,6 +68,10 @@ export function init({ base }) {
         if (d.length < 3) notes.push({ it, word: d[0], note: d[1], gram: false });
         else if (d[2]) notes.push({ it, word: d[0], note: d[2], gram: true });   // asked as the terms only
       }));
+      // Narayaneeyam word plays (the owner's checked doc): [title, [[word, meaning here, other meaning]], note]
+      const plays = [];
+      items.forEach(it => (it.v.p || []).forEach(p => plays.push({ it, title: p[0], rows: p[1], note: p[2] })));
+      notes.plays = plays;
       run(text, parts, items, notes);
     } catch { start('The quiz could not load. Please check the connection and try again.'); }
   }
@@ -119,10 +124,31 @@ export function init({ base }) {
       link: link(nt.it), notes: nt.it.v.d };
   }
 
+  // Word play as match-the-following: the words of the play against their meaning in the shloka, or
+  // (half the time) against their other meaning - the play itself.
+  function qMatch(pl) {
+    const other = pl.rows.every(r => r[2]) && Math.random() < 0.5;   // a yamaka has no "other meaning"
+    const col = other ? 2 : 1;
+    const choices = shuffle(pl.rows.map(r => r[col]));
+    if (new Set(choices.map(norm)).size < choices.length) return null;
+    return { kind: 'match', tag: 'Word play', shloka: pl.it.v.t, small: true, link: link(pl.it), notes: pl.it.v.d,
+      ask: other ? 'The poet is playing on these words. Match each word to its other meaning.'
+                 : 'Match each word to its meaning in this shloka.',
+      words: pl.rows.map(r => r[0]), choices, answers: pl.rows.map(r => r[col]), play: pl };
+  }
+
   function nextQuestion(items, notes, used) {
+    const plays = notes.plays || [];
     for (let tries = 0; tries < 200; tries++) {
       const r = Math.random();
-      if (notes.length && r < 0.25) {                    // about one question in four from the notes
+      if (plays.length && r < 0.25) {                    // about one question in four is a word play (Narayaneeyam)
+        const pl = pick(plays), key = 'play' + pl.it.v.n + pl.title;
+        if (used.has(key)) continue;
+        const q = qMatch(pl);
+        if (q) { used.add(key); return q; }
+        continue;
+      }
+      if (notes.length && (plays.length ? r < 0.45 : r < 0.25)) {   // about one in five (one in four elsewhere) from the notes
         const nt = pick(notes), key = 'note' + nt.it.c.p + nt.it.v.n + nt.word;
         if (used.has(key)) continue;
         const q = qNote(nt, notes);
@@ -153,16 +179,36 @@ export function init({ base }) {
           ${q.tag ? `<p class="quiz-tag">${esc(q.tag)}</p>` : ''}
           <h2 class="quiz-ask">${q.ask}</h2>
           <p class="quiz-shloka${q.small ? ' small' : ''}">${esc(q.shloka).replace(/\n/g, '<br>')}</p>
-          <div class="quiz-opts${q.long ? ' long' : ''}">${q.opts.map((o, k) => `<button type="button" class="quiz-opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>
+          ${q.kind === 'match' ? `<div class="quiz-match">${q.words.map((w, i) => `
+            <label class="quiz-match-row"><span class="quiz-word">${esc(w)}</span>
+              <select data-i="${i}"><option value="">Choose…</option>${q.choices.map(c => `<option>${esc(c)}</option>`).join('')}</select></label>`).join('')}
+            <button type="button" class="quiz-btn quiz-next quiz-check" disabled>Check</button></div>`
+          : `<div class="quiz-opts${q.long ? ' long' : ''}">${q.opts.map((o, k) => `<button type="button" class="quiz-opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`}
           <div class="quiz-feedback" hidden></div>
           <div class="quiz-actions"><button type="button" class="quiz-btn quiz-quit">End quiz</button></div>
         </div>`;
       app.querySelector('.quiz-quit').onclick = finish;
       app.querySelectorAll('.quiz-opt').forEach(b => b.onclick = () => answer(q, +b.dataset.k));
+      if (q.kind === 'match') {
+        const sels = [...app.querySelectorAll('.quiz-match select')], check = app.querySelector('.quiz-check');
+        sels.forEach(sl => sl.onchange = () => { check.disabled = sels.some(x => !x.value); });
+        check.onclick = () => answer(q, sels.map(x => x.value));
+      }
       app.querySelector('.quiz-ask').scrollIntoView({ block: 'nearest' });
     };
     const answer = (q, k) => {
-      const right = k === q.answer;
+      let right, extra = '';
+      if (q.kind === 'match') {
+        const sels = [...app.querySelectorAll('.quiz-match select')];
+        right = sels.every((sl, i) => sl.value === q.answers[i]);
+        sels.forEach((sl, i) => { sl.disabled = true; sl.closest('.quiz-match-row').classList.add(sl.value === q.answers[i] ? 'right' : 'wrong'); });
+        app.querySelector('.quiz-check').remove();
+        const pl = q.play;
+        extra = `<div class="quiz-play"><p class="quiz-notes-h">${esc(pl.title || 'The word play')}</p>
+          <table><tr><th></th><th>In this shloka</th>${pl.rows.some(r => r[2]) ? '<th>Other meaning</th>' : ''}</tr>${pl.rows.map(r =>
+            `<tr><td class="quiz-word">${esc(r[0])}</td><td>${esc(r[1])}</td>${pl.rows.some(x => x[2]) ? `<td>${esc(r[2])}</td>` : ''}</tr>`).join('')}</table>
+          ${pl.note ? `<p>${esc(pl.note)}</p>` : ''}</div>`;
+      } else right = k === q.answer;
       answered = true;
       if (right) score++; else missed.push(q);
       app.querySelectorAll('.quiz-opt').forEach((b, i) => {
@@ -172,7 +218,8 @@ export function init({ base }) {
       });
       const fb = app.querySelector('.quiz-feedback');
       fb.hidden = false;
-      fb.innerHTML = `<p class="${right ? 'yes' : 'no'}">${right ? '✓ Correct!' : '✗ Not quite - the right answer is marked in green.'}</p>
+      fb.innerHTML = `<p class="${right ? 'yes' : 'no'}">${right ? '✓ Correct!' : q.kind === 'match' ? '✗ Not quite - the table shows the right pairs.' : '✗ Not quite - the right answer is marked in green.'}</p>
+        ${extra}
         ${q.notes && q.notes.length ? `<div class="quiz-notes"><p class="quiz-notes-h">Your notes on this shloka</p>${q.notes.map(d =>
           `<p><span class="quiz-word">${esc(d[0])}</span> ${esc(d[1])}</p>`).join('')}</div>` : ''}
         <p><a href="${esc(q.link.href)}" target="_blank" rel="noopener">Read this shloka: ${esc(q.link.text)} ↗</a></p>`;

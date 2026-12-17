@@ -271,6 +271,14 @@ this shloka"). Other small print (Anvaya, literal meaning of the anvaya, remarks
 scores are kept in localStorage `ss-quiz` only. The owner ruled OUT "fill in the missing word" (focus is meaning,
 not memorising). Planned: story questions drafted by Claude in a Google Doc the owner checks; scores on the
 Account page. A new text: add it to quiz.py `TEXTS`.
+**Narayaneeyam word plays (owner's request 2026-12-17)**: "match the following" questions (about one in four for the
+Narayaneeyam): the shloka, then each word of the play with a dropdown - match it to its meaning in this shloka, or (half the
+time, when every word has one) to its other meaning; "Check" scores the whole set; the answer shows the play's table + note.
+Source = ONLY the owner's Google Doc "Narayaneeyam Word Plays" (Narayaneeyam Drive folder, id
+`1xL82zePF5USFyseycRbBvgjF-8S_mNnk6WTs629XeU0`; first drafted by Claude, she checks it): entries "61.4 — title", then lines
+"word = meaning in this shloka | other meaning" ("| ..." left out for a yamaka), "Note: ...", and "Check: ..." reminders
+(ignored). `python wordplays.py import <download.json>` -> `quiz/wordplays.json` (commit it; prints "!" problems), then
+`build.py home` (quiz.py attaches them as `p`). The update buttons accept the doc too. No wordplays.json = no word-play questions.
 
 ## Copyright and licence
 

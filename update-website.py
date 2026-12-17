@@ -7,8 +7,8 @@ it works out which page each doc is, rebuilds the site and publishes it.
 
 Knows: every chapter import-drive.py knows (Narayaneeyam, Sundarakanda, KK,
 Yuddhakanda, Bhagavatam, Bhagavad Geeta - new chapters too), Raghuvamsha sargas (new too), the Eclectic
-Collection's KK Sarga 28, Shri Ganapati Atharvashirsha, "Geeta Themes" and
-"Disclaimer and Credits". The doc is recognised by its file name (= the doc title).
+Collection's KK Sarga 28, Shri Ganapati Atharvashirsha, "Geeta Themes",
+"Disclaimer and Credits" and "Narayaneeyam Word Plays" (quiz). The doc is recognised by its file name (= the doc title).
 
     python update-website.py                 # window with a file picker
     python update-website.py FILE... [--no-publish]   # same, from the command line
@@ -196,6 +196,14 @@ def update_one(path, log):
                     log("  Check in the doc: " + line.strip()[1:].strip())
             log("  Themes: " + out.splitlines()[-1].split(";")[0])
             return "Geeta Themes"
+
+        if re.fullmatch(r"Narayaneeyam\s+Word\s*Plays", title, re.I):          # quiz match questions
+            out = run("wordplays.py", "import", wrap(title, data, tmp))
+            for line in out.splitlines():
+                if line.strip().startswith("!"):
+                    log("  Check in the doc: " + line.strip()[1:].strip())
+            log("  Word plays: " + out.splitlines()[-1].split(";")[0])
+            return "Narayaneeyam Word Plays"
 
         if re.fullmatch(r"Disclaimer\s+and\s+Credits", title, re.I):
             (ROOT / "_disclaimer_body.html").write_text(disclaimer_body(data), encoding="utf-8")

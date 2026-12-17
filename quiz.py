@@ -7,6 +7,8 @@ lines, its Simple Meaning and its word-by-word pairs). quiz.js makes the questio
 in the browser, so they always match the pages:
   - "What does this word mean?"   (word-by-word pairs)
   - "Which is the meaning of this shloka?"  (Simple Meaning)
+  - Narayaneeyam word plays as match-the-following ("p": [title, [[word, meaning here, other meaning]], note]),
+    from quiz/wordplays.json (wordplays.py, the owner's checked doc "Narayaneeyam Word Plays")
   - "What does X mean?" / "What is the grammatical form of X?" from the owner's Ashtadhyayi notes
     (small-print lines ending "src. Kosha, Ashtadhyayi" etc.; "d": [word, note] or, for a grammar note,
     [word, note, "its grammatical terms"] - "" if too few terms to ask about)
@@ -150,8 +152,13 @@ def chapter_data(rel):
 
 def main():
     manifest = {e["slug"]: e for e in json.loads((ROOT / "texts.json").read_text(encoding="utf-8"))}
+    # Narayaneeyam word plays from the owner's checked doc (wordplays.py): shloka number -> [title, items, note]
+    wp = ROOT / "quiz" / "wordplays.json"
+    plays = {}
+    for p in (json.loads(wp.read_text(encoding="utf-8")) if wp.exists() else []):
+        plays.setdefault(p["n"], []).append([p["title"], p["items"], p["note"]])
     OUT.mkdir(parents=True, exist_ok=True)
-    for old in OUT.glob("*.json"):
+    for old in OUT.glob("*.json"):           # (quiz/wordplays.json sits one level up, so it is kept)
         old.unlink()
     index = []
     for key, (title, parts) in TEXTS.items():
@@ -167,6 +174,10 @@ def main():
             for c in chs:
                 rel = f"{base}/{c['slug']}"
                 v = chapter_data(rel)
+                if slug == "narayaneeyam":
+                    for s in v:
+                        if s["n"] in plays:
+                            s["p"] = plays[s["n"]]
                 if v:
                     chapters.append({"p": rel + "/", "l": c.get("title", ""), "s": c.get("subject", ""), "v": v})
             if chapters:
