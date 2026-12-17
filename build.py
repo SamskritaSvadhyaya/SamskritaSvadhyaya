@@ -603,6 +603,8 @@ def build_home(_args=None):
     print(f"Wrote index.html (home) with {len(entries)} entr(y/ies)")
 
     build_group_pages()
+    import quiz                                     # quiz data from the chapter pages (quiz/ page reads it)
+    quiz.main()
     build_static_pages()
     chapter_nav()
     doc_meta()
@@ -848,6 +850,8 @@ def stamp_assets():
                  b"const ACCOUNT_JS_VERSION = '" + short_hash(ROOT / "account.js").encode() + b"';", raw)
     new = re.sub(rb"const CHANT_JS_VERSION = '[^']*';",
                  b"const CHANT_JS_VERSION = '" + short_hash(ROOT / "chant.js").encode() + b"';", new)
+    new = re.sub(rb"const QUIZ_JS_VERSION = '[^']*';",
+                 b"const QUIZ_JS_VERSION = '" + short_hash(ROOT / "quiz.js").encode() + b"';", new)
     new = re.sub(rb"const VERSES_VERSION = '[^']*';",
                  b"const VERSES_VERSION = '" + short_hash(ROOT / "verses.json").encode() + b"';", new)
     if new != raw:
@@ -1024,6 +1028,16 @@ def build_static_pages():
          '<p class="acct-loading">Loading…</p></div>\n    '
          + tracker_tag() + '\n  </main>\n',
          True),
+        # Quiz (owner + study members for now, like Themes): quiz.js makes the questions from quiz/data.
+        ("quiz", "Quiz", "Test yourself on the texts you have studied",
+         "Quiz | Samskrita Svadhyaya",
+         "Quiz on the texts of Samskrita Svadhyaya.",
+         '  <main class="content static-page quiz-page" id="content">\n    <div id="quiz-app">'
+         '<p class="acct-loading">Loading…</p><noscript><p>Please turn on JavaScript for the quiz.</p></noscript></div>\n    '
+         '<script type="application/json" id="quiz-index">'
+         + ((ROOT / "quiz" / "data" / "index.json").read_text(encoding="utf-8") if (ROOT / "quiz" / "data" / "index.json").exists() else "[]")
+         + '</script>\n  </main>\n',
+         True),
         ("privacy", "Privacy policy", "What we keep when you sign in, and what we never do",
          "Privacy policy | Samskrita Svadhyaya",
          "How Samskrita Svadhyaya handles reader accounts, bookmarks, notes and announcement emails.",
@@ -1047,6 +1061,8 @@ def build_static_pages():
         if noindex:
             head += '  <meta name="robots" content="noindex" />\n'
         html = html.replace("</head>", head + "</head>", 1)
+        if slug == "quiz":                            # soft-hidden from everyone but owner + study members
+            html = html.replace('<html lang="en">', '<html lang="en" class="owner-only-page">', 1)
         out = ROOT / slug / "index.html"
         out.parent.mkdir(exist_ok=True)
         out.write_text(html, encoding="utf-8")

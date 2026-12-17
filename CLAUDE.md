@@ -250,6 +250,20 @@ HF write token; never ask her to paste it to Claude). Clip ids may be dotted ("5
 segment. A shloka number typed oddly on a page ("॥ 4 ॥", "15. 3") makes the extractor join it to the next shloka
 (happened for N 3.4, 15.3, 16.4, 16.5): fix the doc number.
 
+## Quiz (owner + study members only, built 2026-12-16)
+
+`quiz/` page (build_static_pages; noindex, `owner-only-page` like Themes, not in the sitemap) + header "Quiz" button
+(script.js, shown with the Tracker button). `quiz.py` (run by `build.py home` before build_static_pages) reads the
+published pages of The Story of Hanuman, Narayaneeyam and the Bhagavatam (Mahatmya, Canto 1, Canto 10 Books 1-2)
+and writes `quiz/data/<text>-<n>.json` per part (shloka number + lines, Simple Meaning, word-by-word pairs) and
+`index.json` (embedded in the page as `#quiz-index`, with a hash per file for cache-busting). `quiz.js` (loaded by
+script.js on the quiz page, `QUIZ_JS_VERSION` stamped) makes the questions in the browser: "Which chapter is this
+shloka from?" (number hidden), "What does this word mean?" (distractors of similar length), "Which is the meaning
+of this shloka?" (wrong answers from the same chapter first), or a mix; each answer links to `#shloka-N`. Recent
+scores are kept in localStorage `ss-quiz` only. The owner ruled OUT "fill in the missing word" (focus is meaning,
+not memorising). Planned: story questions drafted by Claude in a Google Doc the owner checks; scores on the
+Account page. A new text: add it to quiz.py `TEXTS`.
+
 ## Copyright and licence
 
 Owner's choice (2026-11-20), named "Samskrita Svadhyaya" (not her own name): script.js adds a footer line

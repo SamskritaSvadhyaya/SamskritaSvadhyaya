@@ -342,6 +342,7 @@
   const path = pathOf(location.href);
   const isAccountPage = !!document.getElementById('account-app');
   const isTrackerPage = !!document.getElementById('tracker-app');
+  const isQuizPage = !!document.getElementById('quiz-app');
   const flagged = () => { try { return localStorage.getItem(AUTH_FLAG) === '1'; } catch { return false; } };
 
   const controls = document.querySelector('.controls');
@@ -389,7 +390,7 @@
   const textsLink = controls && controls.querySelector('.home-link:not(.account-link)');
   const here = (path.split('/')[0] || '');
   // Site owner only (marked when the owner's account loads): a Tracker button.
-  let trackerLink = null;
+  let trackerLink = null, quizLink = null;
   const addTrackerLink = () => {
     if (trackerLink || !controls) return trackerLink;
     trackerLink = document.createElement('a');
@@ -398,11 +399,19 @@
     trackerLink.textContent = 'Tracker';
     trackerLink.title = 'Study tracker: the dates each chapter was studied, cycle by cycle';
     acctLink.before(trackerLink);
+    // Quiz (owner + study members for now, like the tracker)
+    quizLink = document.createElement('a');
+    quizLink.className = 'home-link quiz-link';
+    quizLink.href = base + 'quiz/';
+    quizLink.textContent = 'Quiz';
+    quizLink.title = 'Quiz on the texts';
+    if (isQuizPage) { quizLink.classList.add('is-current'); quizLink.setAttribute('aria-current', 'page'); }
+    trackerLink.before(quizLink);
     return trackerLink;
   };
   try { if (flagged() && (localStorage.getItem('ss-study') === '1' || localStorage.getItem('ss-owner') === '1')) addTrackerLink(); } catch {}
   const current = isTrackerPage ? trackerLink : isAccountPage ? acctLink : here === 'themes' ? controls?.querySelector('.themes-nav')
-    : (['privacy', 'disclaimer'].includes(here) ? null : textsLink);
+    : (['privacy', 'disclaimer', 'quiz'].includes(here) ? null : textsLink);
   if (current) { current.classList.add('is-current'); current.setAttribute('aria-current', 'page'); }   // (no "Signed in as …" in the header, at the owner's request)
 
   // A readable page (chapter, sarga, dashaka, single text) — not an index or the account page.
@@ -464,6 +473,10 @@
     if (readable && flagged() && (localStorage.getItem('ss-study') === '1' || localStorage.getItem('ss-owner') === '1'))
       import(base + 'chant.js?v=' + CHANT_JS_VERSION).then(m => m.init({ base, path })).catch(() => {});
   } catch {}
+
+  // Quiz page: quiz.js makes the questions (the page itself is shown only to owner + study members).
+  const QUIZ_JS_VERSION = '0edb3448b2';
+  if (isQuizPage) import(base + 'quiz.js?v=' + QUIZ_JS_VERSION).then(m => m.init({ base })).catch(() => {});
 
   if (isAccountPage || isTrackerPage || flagged()) {
     if (studyBar) studyBar.innerHTML = '<span class="sb-loading">Loading your bookmarks…</span>';
