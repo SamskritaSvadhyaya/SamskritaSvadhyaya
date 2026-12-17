@@ -1,7 +1,7 @@
 // Quiz (owner + study members for now): questions made in the browser from quiz/data/*.json,
 // which quiz.py builds from the published pages. Loaded by script.js on the quiz/ page only.
 // The reader picks only the text; questions then come one after another from the whole text,
-// either the meaning of the shloka or of a word in it, until they end the quiz (owner's choice 2026-12-16;
+// the meaning of the shloka, of a word in it, or of a word from the owner's Ashtadhyayi notes, until they end the quiz (owner's choice 2026-12-16;
 // "which chapter is this from?" questions were removed at her request).
 const ASK = { meaning: 'Which is the meaning of this shloka?' };
 const STORE = 'ss-quiz';
@@ -9,7 +9,7 @@ const STORE = 'ss-quiz';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const norm = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\u0900-\u097F ]/g, '').replace(/\s+/g, ' ').trim();
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { return {}; } };
 const save = o => { try { localStorage.setItem(STORE, JSON.stringify(Object.assign(load(), o))); } catch {} };
 
@@ -35,7 +35,7 @@ export function init({ base }) {
           </button>`).join('')}
         </div>
         <p class="quiz-note">Questions come one after another from the whole text: the meaning of a shloka,
-          or of a word in it. Stop whenever you like.</p>
+          or of a word in it, and questions from your Ashtadhyayi notes. Stop whenever you like.</p>
         ${recent()}
       </div>`;
     app.querySelectorAll('.quiz-text').forEach(b => b.onclick = () => begin(index.find(t => t.k === b.dataset.k), b));
@@ -61,7 +61,13 @@ export function init({ base }) {
         c.part = pi;
         c.v.forEach(v => items.push({ c, v }));
       }));
-      run(text, parts, items);
+      // the owner's Ashtadhyayi notes: [word, note] or, for a grammar note, [word, note, its grammatical terms]
+      const notes = [];
+      items.forEach(it => (it.v.d || []).forEach(d => {
+        if (d.length < 3) notes.push({ it, word: d[0], note: d[1], gram: false });
+        else if (d[2]) notes.push({ it, word: d[0], note: d[2], gram: true });   // asked as the terms only
+      }));
+      run(text, parts, items, notes);
     } catch { start('The quiz could not load. Please check the connection and try again.'); }
   }
 
@@ -100,29 +106,51 @@ export function init({ base }) {
     return { ask: esc(ASK.meaning), shloka: it.v.t, opts, answer: opts.indexOf(it.v.m), link: link(it), long: true };
   }
 
-  function nextQuestion(items, used) {
+  // From the owner's Ashtadhyayi notes: the meaning (or, for a grammar note, the form) of the noted word.
+  function qNote(nt, notes) {
+    const same = notes.filter(o => o.gram === nt.gram && o.word !== nt.word && norm(o.note) !== norm(nt.note));
+    const seen = new Set([norm(nt.note)]), wrong = [];
+    for (const o of shuffle(same)) { if (wrong.length === 3) break; if (!seen.has(norm(o.note))) { seen.add(norm(o.note)); wrong.push(o.note); } }
+    if (wrong.length < 3) return null;
+    const opts = shuffle([nt.note, ...wrong]);
+    const ask = nt.gram ? `What is the grammatical form of <span class="quiz-word">${esc(nt.word)}</span>?`
+                        : `What does <span class="quiz-word">${esc(nt.word)}</span> mean?`;
+    return { ask, tag: 'From your Ashtadhyayi notes', shloka: nt.it.v.t, small: true, opts, answer: opts.indexOf(nt.note),
+      link: link(nt.it), notes: nt.it.v.d };
+  }
+
+  function nextQuestion(items, notes, used) {
     for (let tries = 0; tries < 200; tries++) {
-      const it = pick(items), kind = pick(['word', 'meaning']);
+      const r = Math.random();
+      if (notes.length && r < 0.25) {                    // about one question in four from the notes
+        const nt = pick(notes), key = 'note' + nt.it.c.p + nt.it.v.n + nt.word;
+        if (used.has(key)) continue;
+        const q = qNote(nt, notes);
+        if (q) { used.add(key); return q; }
+        continue;
+      }
+      const it = pick(items), kind = r < 0.6 ? 'meaning' : 'word';
       const key = kind + it.c.p + it.v.n;
       if (used.has(key)) continue;
       const q = kind === 'word' ? qWord(it, items) : qMeaning(it, items);
-      if (q) { used.add(key); return q; }
+      if (q) { used.add(key); q.notes = it.v.d; return q; }
     }
     return null;
   }
 
   // ---------- Running ----------
-  function run(text, parts, items) {
+  function run(text, parts, items, notes) {
     const used = new Set(), missed = [];
     let n = 0, score = 0, answered = false;
     const progress = () => `${esc(text.t)} · Question ${n} · Score ${score} of ${n - (answered ? 0 : 1)}`;
     const show = () => {
-      const q = nextQuestion(items, used);
+      const q = nextQuestion(items, notes, used);
       if (!q) return finish();
       n++; answered = false;
       app.innerHTML = `
         <div class="quiz-q">
           <p class="quiz-progress">${progress()}</p>
+          ${q.tag ? `<p class="quiz-tag">${esc(q.tag)}</p>` : ''}
           <h2 class="quiz-ask">${q.ask}</h2>
           <p class="quiz-shloka${q.small ? ' small' : ''}">${esc(q.shloka).replace(/\n/g, '<br>')}</p>
           <div class="quiz-opts${q.long ? ' long' : ''}">${q.opts.map((o, k) => `<button type="button" class="quiz-opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>
@@ -145,6 +173,8 @@ export function init({ base }) {
       const fb = app.querySelector('.quiz-feedback');
       fb.hidden = false;
       fb.innerHTML = `<p class="${right ? 'yes' : 'no'}">${right ? '✓ Correct!' : '✗ Not quite - the right answer is marked in green.'}</p>
+        ${q.notes && q.notes.length ? `<div class="quiz-notes"><p class="quiz-notes-h">Your notes on this shloka</p>${q.notes.map(d =>
+          `<p><span class="quiz-word">${esc(d[0])}</span> ${esc(d[1])}</p>`).join('')}</div>` : ''}
         <p><a href="${esc(q.link.href)}" target="_blank" rel="noopener">Read this shloka: ${esc(q.link.text)} ↗</a></p>`;
       const actions = app.querySelector('.quiz-actions');
       actions.insertAdjacentHTML('afterbegin', '<button type="button" class="quiz-btn quiz-next">Next question</button>');
@@ -171,7 +201,7 @@ export function init({ base }) {
             <button type="button" class="quiz-btn quiz-new">Choose another text</button>
           </div>
         </div>`;
-      app.querySelector('.quiz-again').onclick = () => run(text, parts, items);
+      app.querySelector('.quiz-again').onclick = () => run(text, parts, items, notes);
       app.querySelector('.quiz-new').onclick = () => start();
     };
     show();

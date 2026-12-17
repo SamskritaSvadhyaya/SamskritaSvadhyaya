@@ -5,9 +5,11 @@ For each quiz text it writes quiz/data/<key>-<n>.json per part (and index.json l
 (address, "Dashaka 61", subject line) and each chapter's shlokas (printed number, the shloka's
 lines, its Simple Meaning and its word-by-word pairs). quiz.js makes the questions from these
 in the browser, so they always match the pages:
-  - "Which chapter is this shloka from?"
   - "What does this word mean?"   (word-by-word pairs)
   - "Which is the meaning of this shloka?"  (Simple Meaning)
+  - "What does X mean?" / "What is the grammatical form of X?" from the owner's Ashtadhyayi notes
+    (small-print lines ending "src. Kosha, Ashtadhyayi" etc.; "d": [word, note] or, for a grammar note,
+    [word, note, "its grammatical terms"] - "" if too few terms to ask about)
 Story questions will come later from a Google Doc the owner checks.
 
     python quiz.py
@@ -40,7 +42,9 @@ TEXTS = {
 }
 
 NUM = re.compile(r"॥\s*([0-9०-९]+(?:\s*\.\s*[0-9०-९]+)+)\s*॥")
-PARA = re.compile(r"<p([^>]*)>(.*?)</p>", re.S)
+GRAMMAR = re.compile(r"लकार|वचनम्|विभक्ति|प्रथमा|द्वितीया|तृतीया|चतुर्थी|पञ्चमी|षष्ठी|सप्तमी|सम्बोधन|संबोधन|पुरुषः\s*,")
+TERMS = re.compile(r"[\u0900-\u097F]*(?:लिङ्गः|लकारः|पुरुषः|वचनम्|पदम्|कर्तरि|भावकर्मणोः|कर्मणि)[\u0900-\u097F]*")
+BLOCK = re.compile(r"(<hr[^>]*>)|<p([^>]*)>(.*?)</p>", re.S)
 DEVA = re.compile(r"[ऀ-ॿ]")
 
 
@@ -67,23 +71,69 @@ def word_pairs(fragment):
     return [p for p in pairs if 1 < len(p[1]) <= 80]
 
 
+def dict_note(t):
+    """A dictionary note "दीदिवि दी/दिवि mn. boiled rice, food, src. Kosha, Ashtadhyayi" -> [word, meaning]."""
+    t = re.sub(r"\s+", " ", t).strip()
+    m = re.search(r"[\s,.(-]*\bsrc\b.*$", t, re.I)
+    if not m:
+        return None
+    body = t[:m.start()].strip(" -—,.;:")
+    hw = re.match(r"([\u0900-\u097F]+(?:[-—][\u0900-\u097F]+)*)", body)
+    if not hw:
+        return None
+    word = hw.group(1)
+    rest = body[hw.end():].strip(" -—,.;:\u200b")
+    sign = re.match(r"[\u0900-\u0903\u093a-\u094f]+", rest)    # "प्रहर ः ..." - the ending belongs to the word
+    if sign:
+        word += sign.group(0)
+        rest = rest[sign.end():].strip(" -—,.;:")
+    plain = word.replace("—", "").replace("-", "")
+    while True:                                       # "दून दून p. p. ..." - drop the repeated headword
+        # the whole repeated word, with its ending ("प्रहर प्रहरः ...")
+        r2 = re.sub(r"^(?:" + re.escape(word) + "|" + re.escape(plain) + r")[\u0900-\u097F]*", "", rest).strip(" -—,.;:")
+        if r2 == rest:
+            break
+        rest = r2
+    if len(re.sub(r"[^\w\u0900-\u097F]", "", rest)) < 3:
+        return None
+    if GRAMMAR.search(rest):
+        # a grammatical form: keep just the terms ("कर्तरि, लट्लकारः, परस्मैपदम्, प्रथमपुरुषः, एकवचनम्"), so the
+        # stem written at the start of the note doesn't give the answer away
+        terms = ", ".join(dict.fromkeys(TERMS.findall(rest)))
+        return [word, rest, terms if terms.count(",") >= 1 else ""]
+    return [word, rest]
+
+
 def chapter_data(rel):
     page = ROOT / rel / "index.html"
     if not page.exists():
         return []
     m = re.search(r'<main[^>]*id="content".*?</main>', page.read_text(encoding="utf-8"), re.S)
-    shlokas, cur = [], None
-    for attrs, inner in PARA.findall(m.group(0) if m else ""):
+    shlokas, cur, open_ = [], None, False
+    for hr, attrs, inner in BLOCK.findall(m.group(0) if m else ""):
+        if hr:                                        # a shloka's section ends at the rule after it
+            open_ = False
+            continue
         t = text_of(inner)
         if "text-align:center" in attrs and NUM.search(t) and DEVA.search(t):
             num = re.sub(r"\s", "", NUM.findall(t)[-1])
             lines = [l for l in t.split("\n") if l.strip()]
             cur = {"n": num, "t": "\n".join(lines), "m": "", "w": []}
             shlokas.append(cur)
-        elif cur is not None and re.match(r"\s*Word[- ]by[- ]word", t, re.I):
+            open_ = True
+        elif cur is None or not open_ or not t:
+            continue
+        elif re.match(r"\s*Word[- ]by[- ]word", t, re.I):
             cur["w"] = word_pairs(inner)
-        elif cur is not None and re.match(r"\s*Simple\s+Meaning", t, re.I) and not cur["m"]:
-            cur["m"] = re.sub(r"^\s*Simple\s+Meaning\s*:?\s*", "", t, flags=re.I)
+        elif re.match(r"\s*Simple\s+Meaning", t, re.I):
+            if not cur["m"]:
+                cur["m"] = re.sub(r"^\s*Simple\s+Meaning\s*:?\s*", "", t, flags=re.I)
+        elif "text-align:center" not in attrs and re.search(r"font-size:0\.[5-9]\d*em", inner):
+            # the owner's small-print dictionary notes ("... src. Kosha, Ashtadhyayi"); other small print
+            # (Anvaya, literal meaning of the anvaya, remarks) is not used
+            d = dict_note(t)
+            if d:
+                cur.setdefault("d", []).append(d)
     # keep the chapter's own shlokas (not ones quoted from elsewhere): most common prefix
     pre = [s["n"].rsplit(".", 1)[0] for s in shlokas]
     main_pre = max(set(pre), key=pre.count) if pre else ""

@@ -261,7 +261,13 @@ script.js on the quiz page, `QUIZ_JS_VERSION` stamped) makes the questions in th
 the text** (owner's choice 2026-12-16; an earlier version with part/chapter range/type/count settings was replaced):
 questions then come one after another from the whole text, no repeats, each a random kind - "What does this word
 mean in this shloka?" (distractors of similar length) or "Which is the meaning of this shloka?" (wrong answers from
-the same chapter first). The owner REMOVED "Which chapter is this shloka from?" (focus on meanings) - until "End quiz" (score + shlokas to read again); each answer links to `#shloka-N`. Recent
+the same chapter first). The owner REMOVED "Which chapter is this shloka from?" (focus on meanings). About one question in four
+comes from the owner's **Ashtadhyayi notes** (owner's request 2026-12-16): the small-print lines in a shloka's section
+that name a source ("दीदिवि दी/दिवि mn. boiled rice, food, src. Kosha, Ashtadhyayi"; ~300, quiz.py `dict_note`: headword =
+first Devanagari word, its repeat dropped, "src..." cut): "What does X mean?" (meaning notes) or "What is the
+grammatical form of X?" (grammar notes, asked as the terms only - "कर्तरि, लट्लकारः, परस्मैपदम्, ..." - so the stem doesn't
+give it away), tagged "From your Ashtadhyayi notes"; every answer on a shloka with notes shows them ("Your notes on
+this shloka"). Other small print (Anvaya, literal meaning of the anvaya, remarks without "src") is not used - until "End quiz" (score + shlokas to read again); each answer links to `#shloka-N`. Recent
 scores are kept in localStorage `ss-quiz` only. The owner ruled OUT "fill in the missing word" (focus is meaning,
 not memorising). Planned: story questions drafted by Claude in a Google Doc the owner checks; scores on the
 Account page. A new text: add it to quiz.py `TEXTS`.
