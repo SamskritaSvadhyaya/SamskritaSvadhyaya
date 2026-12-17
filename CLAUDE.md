@@ -254,7 +254,7 @@ segment. A shloka number typed oddly on a page ("॥ 4 ॥", "15. 3") makes the 
 
 `quiz/` page (build_static_pages; noindex, `owner-only-page` like Themes, not in the sitemap) + header "Quiz" button
 (script.js, shown with the Tracker button). `quiz.py` (run by `build.py home` before build_static_pages) reads the
-published pages of The Story of Hanuman, Narayaneeyam and the Bhagavatam (Mahatmya, Canto 1, Canto 10 Books 1-2)
+published pages of The Story of Hanuman, Narayaneeyam, the Bhagavad Geeta (added 2026-12-17) and the Bhagavatam (Mahatmya, Canto 1, Canto 10 Books 1-2)
 and writes `quiz/data/<text>-<n>.json` per part (shloka number + lines, Simple Meaning, word-by-word pairs) and
 `index.json` (embedded in the page as `#quiz-index`, with a hash per file for cache-busting). `quiz.js` (loaded by
 script.js on the quiz page, `QUIZ_JS_VERSION` stamped) makes the questions in the browser. **The reader picks ONLY

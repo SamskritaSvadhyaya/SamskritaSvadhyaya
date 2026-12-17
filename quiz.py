@@ -33,6 +33,9 @@ TEXTS = {
     "narayaneeyam": ("Narayaneeyam", [
         ("narayaneeyam", None, "Narayaneeyam"),
     ]),
+    "geeta": ("Bhagavad Geeta", [
+        ("bhagavad-geeta", None, "Bhagavad Geeta"),
+    ]),
     "bhagavatam": ("Shrimad Bhagavatam", [
         ("shrimad-bhagavatam-mahatmya", None, "Mahatmya"),
         ("shrimad-bhagavatam-canto-1", None, "Canto 1"),
