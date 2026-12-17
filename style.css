@@ -1525,3 +1525,5 @@ body.chant-open { padding-bottom: 5.5rem; }
 .quiz-play td.quiz-word { white-space: nowrap; }
 .quiz-play th { font-size: .82rem; color: var(--ink-soft); font-weight: 600; }
 .quiz-play p { margin: .3rem 0; }
+.quiz-en { font-style: italic; }
+.quiz-opts.sa .quiz-opt { font-size: 1.15em; }

@@ -35,7 +35,7 @@ export function init({ base }) {
           </button>`).join('')}
         </div>
         <p class="quiz-note">Questions come one after another from the whole text: the meaning of a shloka,
-          or of a word in it, questions from your Ashtadhyayi notes and, for the Narayaneeyam, the poet's word plays.
+          or of a word in it (and which word carries a given meaning), questions from your Ashtadhyayi notes and, for the Narayaneeyam, the poet's word plays.
           Stop whenever you like.</p>
         ${recent()}
       </div>`;
@@ -99,6 +99,25 @@ export function init({ base }) {
       shloka: it.v.t, small: true, opts, answer: opts.indexOf(mean), link: link(it) };
   }
 
+  // The other way round: an English meaning, and the reader picks the Sanskrit word of this shloka that
+  // carries it. The wrong answers are other words of the same shloka, so it needs a real reading of it.
+  function qWordBack(it) {
+    const ok = p => p[1].length > 3 && p[0].replace(/[\s-]/g, '').length > 2;
+    const pairs = it.v.w.filter(ok);
+    if (pairs.length < 4) return null;
+    const [word, mean] = pick(pairs);
+    const seenW = new Set([norm(word)]), seenM = new Set([norm(mean)]), wrong = [];
+    for (const [w2, m2] of shuffle(pairs.slice())) {
+      if (wrong.length === 3) break;
+      if (seenW.has(norm(w2)) || seenM.has(norm(m2))) continue;
+      seenW.add(norm(w2)); seenM.add(norm(m2)); wrong.push(w2);
+    }
+    if (wrong.length < 3) return null;
+    const opts = shuffle([word, ...wrong]);
+    return { ask: `Which word in this shloka means <span class="quiz-en">"${esc(mean)}"</span>?`,
+      shloka: it.v.t, small: true, opts, answer: opts.indexOf(word), link: link(it), sa: true };
+  }
+
   function qMeaning(it, items) {
     if (!it.v.m) return null;
     // wrong answers from the same chapter first (same story, so they need real reading), then elsewhere
@@ -155,10 +174,10 @@ export function init({ base }) {
         if (q) { used.add(key); return q; }
         continue;
       }
-      const it = pick(items), kind = r < 0.6 ? 'meaning' : 'word';
+      const it = pick(items), kind = r < 0.55 ? 'meaning' : r < 0.78 ? 'word' : 'back';   // word -> English, or English -> word
       const key = kind + it.c.p + it.v.n;
       if (used.has(key)) continue;
-      const q = kind === 'word' ? qWord(it, items) : qMeaning(it, items);
+      const q = kind === 'word' ? qWord(it, items) : kind === 'back' ? qWordBack(it) : qMeaning(it, items);
       if (q) { used.add(key); q.notes = it.v.d; return q; }
     }
     return null;
@@ -183,7 +202,7 @@ export function init({ base }) {
             <label class="quiz-match-row"><span class="quiz-word">${esc(w)}</span>
               <select data-i="${i}"><option value="">Choose…</option>${q.choices.map(c => `<option>${esc(c)}</option>`).join('')}</select></label>`).join('')}
             <button type="button" class="quiz-btn quiz-next quiz-check" disabled>Check</button></div>`
-          : `<div class="quiz-opts${q.long ? ' long' : ''}">${q.opts.map((o, k) => `<button type="button" class="quiz-opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`}
+          : `<div class="quiz-opts${q.long ? ' long' : ''}${q.sa ? ' sa' : ''}">${q.opts.map((o, k) => `<button type="button" class="quiz-opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`}
           <div class="quiz-feedback" hidden></div>
           <div class="quiz-actions"><button type="button" class="quiz-btn quiz-quit">End quiz</button></div>
         </div>`;

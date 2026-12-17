@@ -261,7 +261,8 @@ script.js on the quiz page, `QUIZ_JS_VERSION` stamped) makes the questions in th
 the text** (owner's choice 2026-12-16; an earlier version with part/chapter range/type/count settings was replaced):
 questions then come one after another from the whole text, no repeats, each a random kind - "What does this word
 mean in this shloka?" (distractors of similar length) or "Which is the meaning of this shloka?" (wrong answers from
-the same chapter first). The owner REMOVED "Which chapter is this shloka from?" (focus on meanings). About one question in four
+the same chapter first), or the other way round (owner's request 2026-12-17, all texts): "Which word in this shloka
+means '...'?" - an English meaning from the word-by-word, the four choices are Sanskrit words of that same shloka. The owner REMOVED "Which chapter is this shloka from?" (focus on meanings). About one question in four
 comes from the owner's **Ashtadhyayi notes** (owner's request 2026-12-16): the small-print lines in a shloka's section
 that name a source ("दीदिवि दी/दिवि mn. boiled rice, food, src. Kosha, Ashtadhyayi"; ~300, quiz.py `dict_note`: headword =
 first Devanagari word, its repeat dropped, "src..." cut): "What does X mean?" (meaning notes) or "What is the
