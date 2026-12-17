@@ -1522,5 +1522,6 @@ body.chant-open { padding-bottom: 5.5rem; }
 .quiz-play { margin: .8rem 0; padding: .6rem .9rem; border-left: 3px solid var(--accent); background: rgba(192, 57, 43, .06); border-radius: 0 8px 8px 0; font-size: .95rem; overflow-x: auto; }
 .quiz-play table { border-collapse: collapse; width: 100%; margin: .3rem 0; }
 .quiz-play th, .quiz-play td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.quiz-play td.quiz-word { white-space: nowrap; }
 .quiz-play th { font-size: .82rem; color: var(--ink-soft); font-weight: 600; }
 .quiz-play p { margin: .3rem 0; }
