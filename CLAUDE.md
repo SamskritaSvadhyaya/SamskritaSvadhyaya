@@ -257,9 +257,12 @@ segment. A shloka number typed oddly on a page ("॥ 4 ॥", "15. 3") makes the 
 published pages of The Story of Hanuman, Narayaneeyam and the Bhagavatam (Mahatmya, Canto 1, Canto 10 Books 1-2)
 and writes `quiz/data/<text>-<n>.json` per part (shloka number + lines, Simple Meaning, word-by-word pairs) and
 `index.json` (embedded in the page as `#quiz-index`, with a hash per file for cache-busting). `quiz.js` (loaded by
-script.js on the quiz page, `QUIZ_JS_VERSION` stamped) makes the questions in the browser: "Which chapter is this
-shloka from?" (number hidden), "What does this word mean?" (distractors of similar length), "Which is the meaning
-of this shloka?" (wrong answers from the same chapter first), or a mix; each answer links to `#shloka-N`. Recent
+script.js on the quiz page, `QUIZ_JS_VERSION` stamped) makes the questions in the browser. **The reader picks ONLY
+the text** (owner's choice 2026-12-16; an earlier version with part/chapter range/type/count settings was replaced):
+questions then come one after another from the whole text, no repeats, each a random kind - "Which chapter is this
+shloka from?" (number hidden; options from the same part, labelled "Part · Chapter — subject"), "What does this word
+mean?" (distractors of similar length) or "Which is the meaning of this shloka?" (wrong answers from the same chapter
+first) - until "End quiz" (score + shlokas to read again); each answer links to `#shloka-N`. Recent
 scores are kept in localStorage `ss-quiz` only. The owner ruled OUT "fill in the missing word" (focus is meaning,
 not memorising). Planned: story questions drafted by Claude in a Google Doc the owner checks; scores on the
 Account page. A new text: add it to quiz.py `TEXTS`.
