@@ -475,7 +475,7 @@
   } catch {}
 
   // Quiz page: quiz.js makes the questions (the page itself is shown only to owner + study members).
-  const QUIZ_JS_VERSION = 'de3641ec3f';
+  const QUIZ_JS_VERSION = '7709ee42ba';
   if (isQuizPage) import(base + 'quiz.js?v=' + QUIZ_JS_VERSION).then(m => m.init({ base })).catch(() => {});
 
   if (isAccountPage || isTrackerPage || flagged()) {

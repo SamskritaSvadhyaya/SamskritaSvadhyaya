@@ -1,11 +1,9 @@
 // Quiz (owner + study members for now): questions made in the browser from quiz/data/*.json,
 // which quiz.py builds from the published pages. Loaded by script.js on the quiz/ page only.
 // The reader picks only the text; questions then come one after another from the whole text,
-// mixing three kinds, until they end the quiz (owner's choice 2026-12-16).
-const ASK = {
-  chapter: 'Which chapter is this shloka from?',
-  meaning: 'Which is the meaning of this shloka?',
-};
+// either the meaning of the shloka or of a word in it, until they end the quiz (owner's choice 2026-12-16;
+// "which chapter is this from?" questions were removed at her request).
+const ASK = { meaning: 'Which is the meaning of this shloka?' };
 const STORE = 'ss-quiz';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -36,8 +34,8 @@ export function init({ base }) {
             ${t.parts.length > 1 ? `<span class="quiz-text-p">${esc(t.parts.map(p => p.name).join(' · '))}</span>` : ''}
           </button>`).join('')}
         </div>
-        <p class="quiz-note">Questions come one after another from the whole text: which chapter a shloka is from,
-          what a word means, and what a shloka means. Stop whenever you like.</p>
+        <p class="quiz-note">Questions come one after another from the whole text: the meaning of a shloka,
+          or of a word in it. Stop whenever you like.</p>
         ${recent()}
       </div>`;
     app.querySelectorAll('.quiz-text').forEach(b => b.onclick = () => begin(index.find(t => t.k === b.dataset.k), b));
@@ -69,17 +67,6 @@ export function init({ base }) {
 
   // ---------- Questions ----------
   const link = it => ({ href: base + it.c.p + '#shloka-' + it.v.n, text: `${it.c.label.split(' — ')[0]}, shloka ${it.v.n}` });
-
-  function qChapter(it, parts) {
-    const same = parts[it.c.part].chapters.filter(c => c !== it.c);
-    const others = shuffle(same);
-    if (others.length < 3)                              // a part with few chapters: fill from the rest of the text
-      others.push(...shuffle(parts.flatMap(g => g.chapters).filter(c => c !== it.c && !same.includes(c))));
-    if (others.length < 3) return null;
-    const opts = shuffle([it.c, ...others.slice(0, 3)]);
-    const stripped = it.v.t.replace(/॥\s*[\d.\s]+॥\s*$/, '॥');   // hide the shloka number
-    return { ask: esc(ASK.chapter), shloka: stripped, opts: opts.map(c => c.label), answer: opts.indexOf(it.c), link: link(it) };
-  }
 
   function qWord(it, items) {
     const pairs = it.v.w.filter(p => p[1].length > 3 && p[0].replace(/[\s-]/g, '').length > 2);
@@ -113,12 +100,12 @@ export function init({ base }) {
     return { ask: esc(ASK.meaning), shloka: it.v.t, opts, answer: opts.indexOf(it.v.m), link: link(it), long: true };
   }
 
-  function nextQuestion(parts, items, used) {
+  function nextQuestion(items, used) {
     for (let tries = 0; tries < 200; tries++) {
-      const it = pick(items), kind = pick(['chapter', 'word', 'meaning']);
+      const it = pick(items), kind = pick(['word', 'meaning']);
       const key = kind + it.c.p + it.v.n;
       if (used.has(key)) continue;
-      const q = kind === 'chapter' ? qChapter(it, parts) : kind === 'word' ? qWord(it, items) : qMeaning(it, items);
+      const q = kind === 'word' ? qWord(it, items) : qMeaning(it, items);
       if (q) { used.add(key); return q; }
     }
     return null;
@@ -130,7 +117,7 @@ export function init({ base }) {
     let n = 0, score = 0, answered = false;
     const progress = () => `${esc(text.t)} · Question ${n} · Score ${score} of ${n - (answered ? 0 : 1)}`;
     const show = () => {
-      const q = nextQuestion(parts, items, used);
+      const q = nextQuestion(items, used);
       if (!q) return finish();
       n++; answered = false;
       app.innerHTML = `
