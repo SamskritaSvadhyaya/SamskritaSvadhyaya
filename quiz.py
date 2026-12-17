@@ -157,6 +157,11 @@ def main():
     plays = {}
     for p in (json.loads(wp.read_text(encoding="utf-8")) if wp.exists() else []):
         plays.setdefault(p["n"], []).append([p["title"], p["items"], p["note"]])
+    # Sundarakanda similes from the owner's checked doc (similes.py): shloka number -> [[subject, detail, image, quality]]
+    sims = {}
+    sp = ROOT / "similes.json"
+    for e in (json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else []):
+        sims[e["n"]] = [[x["subject"], x["detail"], x["image"], x["quality"]] for x in e["similes"]]
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.json"):           # (quiz/wordplays.json sits one level up, so it is kept)
         old.unlink()
@@ -174,6 +179,10 @@ def main():
             for c in chs:
                 rel = f"{base}/{c['slug']}"
                 v = chapter_data(rel)
+                if slug == "thestoryofhanuman" and work == "sundarakanda":
+                    for s in v:
+                        if s["n"] in sims:
+                            s["sim"] = sims[s["n"]]
                 if slug == "narayaneeyam":
                     for s in v:
                         if s["n"] in plays:

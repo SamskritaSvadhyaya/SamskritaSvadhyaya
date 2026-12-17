@@ -35,7 +35,7 @@ export function init({ base }) {
           </button>`).join('')}
         </div>
         <p class="quiz-note">Questions come one after another from the whole text: the meaning of a shloka,
-          or of a word in it (and which word carries a given meaning), questions from your Ashtadhyayi notes and, for the Narayaneeyam, the poet's word plays.
+          or of a word in it (and which word carries a given meaning), questions from your Ashtadhyayi notes and, for the Narayaneeyam, the poet's word plays and, for the Sundarakanda, Valmiki's similes.
           Stop whenever you like.</p>
         ${recent()}
       </div>`;
@@ -72,6 +72,8 @@ export function init({ base }) {
       const plays = [];
       items.forEach(it => (it.v.p || []).forEach(p => plays.push({ it, title: p[0], rows: p[1], note: p[2] })));
       notes.plays = plays;
+      // Sundarakanda similes (the owner's checked doc): [subject, detail, what it is compared to, shared quality]
+      notes.sims = items.filter(it => it.v.sim && it.v.sim.length).map(it => ({ it, rows: it.v.sim }));
       run(text, parts, items, notes);
     } catch { start('The quiz could not load. Please check the connection and try again.'); }
   }
@@ -146,18 +148,50 @@ export function init({ base }) {
   // Word play as match-the-following: the words of the play against their meaning in the shloka, or
   // (half the time) against their other meaning - the play itself.
   function qMatch(pl) {
-    const other = pl.rows.every(r => r[2]) && Math.random() < 0.5;   // a yamaka has no "other meaning"
+    const other = !pl.fixed && pl.rows.every(r => r[2]) && Math.random() < 0.5;   // a yamaka has no "other meaning"
     const col = other ? 2 : 1;
     const choices = shuffle(pl.rows.map(r => r[col]));
     if (new Set(choices.map(norm)).size < choices.length) return null;
-    return { kind: 'match', tag: 'Word play', shloka: pl.it.v.t, small: true, link: link(pl.it), notes: pl.it.v.d,
-      ask: other ? 'The poet is playing on these words. Match each word to its other meaning.'
-                 : 'Match each word to its meaning in this shloka.',
+    return { kind: 'match', tag: pl.tag || 'Word play', shloka: pl.it.v.t, small: true, link: link(pl.it), notes: pl.it.v.d,
+      ask: pl.ask || (other ? 'The poet is playing on these words. Match each word to its other meaning.'
+                            : 'Match each word to its meaning in this shloka.'),
       words: pl.rows.map(r => r[0]), choices, answers: pl.rows.map(r => r[col]), play: pl };
   }
 
+  // Similes (Sundarakanda): what is X compared to? / what is compared to Y? / match them, for a shloka with several.
+  const simLabel = r => r[0] + (r[1] ? ', ' + r[1] : '');
+  function qSimile(sm, all) {
+    const rows = sm.rows;
+    const play = { it: sm.it, title: rows.length > 1 ? 'The similes in this shloka' : 'The simile', fixed: true,
+      heads: ['Compared to', 'Shared quality'], tag: 'Simile', rows: rows.map(r => [simLabel(r), r[2], r[3]]),
+      ask: 'Match each to what the poet compares it to in this shloka.' };
+    if (rows.length > 1 && new Set(rows.map(x => norm(simLabel(x)))).size === rows.length && Math.random() < 0.4) return qMatch(play);
+    const r = pick(rows);
+    let opts, right;
+    if (Math.random() < 0.6) {                          // what is it compared to?
+      const seen = new Set(rows.map(x => norm(x[2]))), wrong = [];
+      for (const o of shuffle(all.flatMap(x => x.rows).map(x => x[2]))) {
+        if (wrong.length === 3) break;
+        if (!seen.has(norm(o))) { seen.add(norm(o)); wrong.push(o); }
+      }
+      if (wrong.length < 3) return null;
+      right = r[2]; opts = shuffle([right, ...wrong]);
+      return { tag: 'Simile', ask: `In this shloka, what does the poet compare <span class="quiz-en">${esc(simLabel(r))}</span> to?`,
+        shloka: sm.it.v.t, small: true, opts, answer: opts.indexOf(right), link: link(sm.it), notes: sm.it.v.d, play, long: true };
+    }
+    const seen = new Set(rows.map(x => norm(x[0]))), wrong = [];   // what is compared to this?
+    for (const o of shuffle(all.flatMap(x => x.rows).map(x => x[0]))) {
+      if (wrong.length === 3) break;
+      if (!seen.has(norm(o))) { seen.add(norm(o)); wrong.push(o); }
+    }
+    if (wrong.length < 3) return null;
+    right = r[0]; opts = shuffle([right, ...wrong]);
+    return { tag: 'Simile', ask: `In this shloka, what does the poet compare to <span class="quiz-en">${esc(r[2])}</span>?`,
+      shloka: sm.it.v.t, small: true, opts, answer: opts.indexOf(right), link: link(sm.it), notes: sm.it.v.d, play };
+  }
+
   function nextQuestion(items, notes, used) {
-    const plays = notes.plays || [];
+    const plays = notes.plays || [], sims = notes.sims || [];
     for (let tries = 0; tries < 200; tries++) {
       const r = Math.random();
       if (plays.length && r < 0.25) {                    // about one question in four is a word play (Narayaneeyam)
@@ -167,7 +201,14 @@ export function init({ base }) {
         if (q) { used.add(key); return q; }
         continue;
       }
-      if (notes.length && (plays.length ? r < 0.45 : r < 0.25)) {   // about one in five (one in four elsewhere) from the notes
+      if (sims.length && r < 0.2) {                      // about one question in five is a simile (Sundarakanda)
+        const sm = pick(sims), key = 'sim' + sm.it.v.n;
+        if (used.has(key)) continue;
+        const q = qSimile(sm, sims);
+        if (q) { used.add(key); return q; }
+        continue;
+      }
+      if (notes.length && (plays.length ? r < 0.45 : sims.length ? (r >= 0.2 && r < 0.4) : r < 0.25)) {   // about one in five (one in four elsewhere) from the notes
         const nt = pick(notes), key = 'note' + nt.it.c.p + nt.it.v.n + nt.word;
         if (used.has(key)) continue;
         const q = qNote(nt, notes);
@@ -222,12 +263,16 @@ export function init({ base }) {
         right = sels.every((sl, i) => sl.value === q.answers[i]);
         sels.forEach((sl, i) => { sl.disabled = true; sl.closest('.quiz-match-row').classList.add(sl.value === q.answers[i] ? 'right' : 'wrong'); });
         app.querySelector('.quiz-check').remove();
-        const pl = q.play;
-        extra = `<div class="quiz-play"><p class="quiz-notes-h">${esc(pl.title || 'The word play')}</p>
-          <table><tr><th></th><th>In this shloka</th>${pl.rows.some(r => r[2]) ? '<th>Other meaning</th>' : ''}</tr>${pl.rows.map(r =>
-            `<tr><td class="quiz-word">${esc(r[0])}</td><td>${esc(r[1])}</td>${pl.rows.some(x => x[2]) ? `<td>${esc(r[2])}</td>` : ''}</tr>`).join('')}</table>
-          ${pl.note ? `<p>${esc(pl.note)}</p>` : ''}</div>`;
       } else right = k === q.answer;
+      if (q.play) {                                       // word play / simile: the whole table
+        const pl = q.play, heads = pl.heads || ['In this shloka', 'Other meaning'], third = pl.rows.some(r => r[2]);
+        extra = pl.heads ? `<div class="quiz-play"><p class="quiz-notes-h">${esc(pl.title)}</p>${pl.rows.map(r =>
+            `<p><strong>${esc(r[0])}</strong> — like <em>${esc(r[1])}</em>${r[2] ? ` (${esc(r[2])})` : ''}</p>`).join('')}</div>`
+          : `<div class="quiz-play"><p class="quiz-notes-h">${esc(pl.title || 'The word play')}</p>
+          <table><tr><th></th><th>${heads[0]}</th>${third ? `<th>${heads[1]}</th>` : ''}</tr>${pl.rows.map(r =>
+            `<tr><td class="${pl.heads ? 'quiz-subj' : 'quiz-word'}">${esc(r[0])}</td><td>${esc(r[1])}</td>${third ? `<td>${esc(r[2])}</td>` : ''}</tr>`).join('')}</table>
+          ${pl.note ? `<p>${esc(pl.note)}</p>` : ''}</div>`;
+      }
       answered = true;
       if (right) score++; else missed.push(q);
       app.querySelectorAll('.quiz-opt').forEach((b, i) => {
@@ -237,7 +282,7 @@ export function init({ base }) {
       });
       const fb = app.querySelector('.quiz-feedback');
       fb.hidden = false;
-      fb.innerHTML = `<p class="${right ? 'yes' : 'no'}">${right ? '✓ Correct!' : q.kind === 'match' ? '✗ Not quite - the table shows the right pairs.' : '✗ Not quite - the right answer is marked in green.'}</p>
+      fb.innerHTML = `<p class="${right ? 'yes' : 'no'}">${right ? '✓ Correct!' : q.kind === 'match' ? '✗ Not quite - the right pairs are shown below.' : '✗ Not quite - the right answer is marked in green.'}</p>
         ${extra}
         ${q.notes && q.notes.length ? `<div class="quiz-notes"><p class="quiz-notes-h">Your notes on this shloka</p>${q.notes.map(d =>
           `<p><span class="quiz-word">${esc(d[0])}</span> ${esc(d[1])}</p>`).join('')}</div>` : ''}

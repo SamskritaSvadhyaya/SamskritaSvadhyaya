@@ -281,6 +281,20 @@ Source = ONLY the owner's Google Doc "Narayaneeyam Word Plays" (Narayaneeyam Dri
 (ignored). `python wordplays.py import <download.json>` -> `quiz/wordplays.json` (commit it; prints "!" problems), then
 `build.py home` (quiz.py attaches them as `p`). The update buttons accept the doc too. No wordplays.json = no word-play questions.
 
+## Similes (Sundarakanda, owner + study members only, 2026-12-17)
+
+`similes.py`: Valmiki's similes, from the owner's Google Doc "Sundarakanda Similes" (in the Sundarakanda Drive folder, id
+`12dX5auOxhZ_6lgd23p7qAlO02uzF4x_K_lrvjzFQqss`). Claude drafts it a few sargas at a time (Sargas 1-10 first, owner's
+choice) and she checks it; the site uses only the doc. Format: the shloka number on its own line ("5.1.5"), then one line per
+simile "subject (detail) = what it is compared to | shared quality | Sanskrit words" (detail, quality, Sanskrit optional; keep the
+subject names consistent - the page groups by them), optional "Note:", "Check:" reminders and "Sarga N" headings ignored.
+`python similes.py import <download.json>` -> `similes.json` (commit it), then `build.py home`, which builds `similes/` (noindex,
+owner-only-page, not in the sitemap; groups by subject and by kind of image - similes.py KINDS keyword lists), an owner-only link
+above the Sundarakanda chapter list, and (quiz.py) `sim` on the Sundarakanda shlokas: quiz.js asks about one question in five in
+The Story of Hanuman as a simile - "what does the poet compare X to?", "what does the poet compare to Y?", or match-the-following
+for a shloka with several similes (only when their subjects read differently). The update buttons accept the doc. No similes.json
+= no page, no link, no questions. Next batches: draft Sargas 11+ the same way and add them to the doc for her to check.
+
 ## Copyright and licence
 
 Owner's choice (2026-11-20), named "Samskrita Svadhyaya" (not her own name): script.js adds a footer line

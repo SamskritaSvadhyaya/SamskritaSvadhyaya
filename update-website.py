@@ -205,6 +205,14 @@ def update_one(path, log):
             log("  Word plays: " + out.splitlines()[-1].split(";")[0])
             return "Narayaneeyam Word Plays"
 
+        if re.fullmatch(r"Sundarakanda\s+Similes", title, re.I):               # similes page + quiz
+            out = run("similes.py", "import", wrap(title, data, tmp))
+            for line in out.splitlines():
+                if line.strip().startswith("!"):
+                    log("  Check in the doc: " + line.strip()[1:].strip())
+            log("  Similes: " + out.splitlines()[-1].split(";")[0])
+            return "Sundarakanda Similes"
+
         if re.fullmatch(r"Disclaimer\s+and\s+Credits", title, re.I):
             (ROOT / "_disclaimer_body.html").write_text(disclaimer_body(data), encoding="utf-8")
             log("  Disclaimer and Credits page updated.")

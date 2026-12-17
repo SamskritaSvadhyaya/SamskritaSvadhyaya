@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent
 STATE = ROOT / "drive-sync.json"
 API = "https://www.googleapis.com/drive/v3"
 # Website pages that are not chapters (no shlokas, not in texts.json): always handled.
-SPECIAL = re.compile(r"(Geeta\s+)?Themes$|Disclaimer\s+and\s+Credits$|Narayaneeyam\s+Word\s*Plays$", re.I)
+SPECIAL = re.compile(r"(Geeta\s+)?Themes$|Disclaimer\s+and\s+Credits$|Narayaneeyam\s+Word\s*Plays$|Sundarakanda\s+Similes$", re.I)
 # Bhagavatam study docs of the Cantos that are not on the website ("SB-1.1 ...", "SB-12.13 ...";
 # they share a Drive folder with Canto 10): never pages, so left out of the check entirely.
 OTHER_CANTO = re.compile(r"\s*SB\s*-\s*(?:(?!10\s*\.)\d+|Mahatmya)\s*\.\s*\d+\b")

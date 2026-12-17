@@ -1527,3 +1527,17 @@ body.chant-open { padding-bottom: 5.5rem; }
 .quiz-play p { margin: .3rem 0; }
 .quiz-en { font-style: italic; }
 .quiz-opts.sa .quiz-opt { font-size: 1.15em; }
+.quiz-subj { font-weight: 600; }
+/* Similes page (similes.py) */
+.similes-page h2 { margin-top: 1.6rem; }
+.simile-group { border: 1px solid var(--rule); border-radius: 10px; margin: .5rem 0; background: var(--bg-card); }
+.simile-group > summary { cursor: pointer; padding: .6rem .9rem; font-weight: 600; }
+.simile-count { font-weight: 400; color: var(--ink-soft); font-size: .9em; margin-left: .3rem; }
+.simile-list { list-style: none; margin: 0; padding: 0 .9rem .6rem; }
+.simile-list li { padding: .5rem 0; border-top: 1px solid var(--rule); line-height: 1.6; }
+.simile-n { font-variant-numeric: tabular-nums; margin-right: .4rem; }
+.simile-sa { color: var(--accent); margin-right: .3rem; }
+.simile-q { color: var(--ink-soft); }
+.simile-shloka > summary { cursor: pointer; font-size: .85rem; color: var(--ink-soft); }
+.simile-shloka p { margin: .3rem 0 .2rem; }
+.simile-note { font-size: .92rem; font-style: italic; }
