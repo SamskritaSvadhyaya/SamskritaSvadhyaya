@@ -7357,5 +7357,1083 @@
   ],
   "note": "",
   "doc": "sundarakanda similes sargas 41-50"
+ },
+ {
+  "n": "5.51.4",
+  "similes": [
+   {
+    "subject": "Dasharatha",
+    "detail": "protector of the people",
+    "image": "a father",
+    "quality": "loving care",
+    "sa": "पितेव बन्धुर्लोकस्य"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.51.14",
+  "similes": [
+   {
+    "subject": "the monkeys",
+    "detail": "some of the monkey warriors",
+    "image": "Garuda",
+    "quality": "swiftness",
+    "sa": "वैनतेयसमाः"
+   },
+   {
+    "subject": "the monkeys",
+    "detail": "some of the monkey warriors",
+    "image": "the wind",
+    "quality": "swift, unobstructed movement",
+    "sa": "अनिलोपमाः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.51.23",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "held captive by Ravana",
+    "image": "a five-hooded female serpent",
+    "quality": "deadly to the one who holds her",
+    "sa": "पञ्चास्यामिव पन्नगीम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.51.24",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "impossible for Ravana to keep",
+    "image": "food mixed with poison that cannot be digested",
+    "quality": "fatal to the one who takes it",
+    "sa": "विषसंसृष्टमत्यर्थं भुक्तमन्नमिव"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.53.7",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "growing in size as his tail was wrapped",
+    "image": "a fire in the forest that finds dry fuel",
+    "quality": "swelling and blazing up",
+    "sa": "शुष्कमिन्धनमासाद्य वनेष्विव हुताशनः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.53.8",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "his face, in anger",
+    "image": "the rising sun",
+    "quality": "red glow",
+    "sa": "बालसूर्यसमाननः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.53.21",
+  "similes": [
+   {
+    "subject": "Lanka",
+    "detail": "its houses",
+    "image": "clouds",
+    "quality": "huge and lofty",
+    "sa": "मेघसङ्काशान्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.53.32",
+  "similes": [
+   {
+    "subject": "the fire",
+    "detail": "burning with flames bent to the right",
+    "image": "as if assuring Sita of Hanuman's well-being",
+    "quality": "auspicious sign",
+    "sa": "शंसन्निव शिवं कपेः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.53.35",
+  "similes": [
+   {
+    "subject": "Hanuman's tail",
+    "detail": "the great flame at its tip",
+    "image": "a mass of coolness placed at the tip",
+    "quality": "coolness, causing no pain",
+    "sa": "शिशिरस्येव सङ्घातः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.53.40",
+  "similes": [
+   {
+    "subject": "the city gate",
+    "detail": "",
+    "image": "a mountain peak",
+    "quality": "height",
+    "sa": "शैलशृङ्गमिवोन्नतम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.53.41",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "enlarging himself",
+    "image": "a mountain",
+    "quality": "huge size",
+    "sa": "शैलसङ्काशः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.53.42",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "freed of the bonds",
+    "image": "a mountain",
+    "quality": "huge size",
+    "sa": "पर्वतसन्निभः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.53.44",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "garlanded by the flames of his tail",
+    "image": "the sun garlanded with rays",
+    "quality": "blazing radiance",
+    "sa": "आदित्य इवार्चिमाली"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.6",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "with his blazing tail, moving over the rooftops",
+    "image": "a cloud flashing with lightning",
+    "quality": "dark mass lit by flashing fire",
+    "sa": "सविद्युदिव तोयदः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.9",
+  "similes": [
+   {
+    "subject": "the fire",
+    "detail": "released on Mahaparshva's mansion",
+    "image": "the flame of the fire of doom",
+    "quality": "all-destroying blaze",
+    "sa": "कालानलशिखोपमम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.19",
+  "similes": [
+   {
+    "subject": "Ravana's palace",
+    "detail": "adorned with jewels",
+    "image": "Mount Meru and Mount Mandara",
+    "quality": "towering height and splendour",
+    "sa": "मेरुमन्दरसङ्काशे"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.20",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "roaring after releasing the fire",
+    "image": "the thundering cloud at the end of an age",
+    "quality": "terrifying roar",
+    "sa": "युगान्तजलदो यथा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.21",
+  "similes": [
+   {
+    "subject": "the fire",
+    "detail": "fanned by the wind",
+    "image": "the fire of time at the end of the world",
+    "quality": "fierce, growing blaze",
+    "sa": "कालाग्निरिव"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.24",
+  "similes": [
+   {
+    "subject": "Lanka's mansions",
+    "detail": "broken and falling to the ground",
+    "image": "the houses of the siddhas falling from the sky when their merit is exhausted",
+    "quality": "falling from a lofty place",
+    "sa": "भवनानीव सिद्धानामम्बरात् पुण्यसङ्क्षये"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.27",
+  "similes": [
+   {
+    "subject": "the rakshasa women",
+    "detail": "falling from burning mansions with loosened hair",
+    "image": "flashes of lightning falling from the clouds in the sky",
+    "quality": "bright, sudden falling",
+    "sa": "सौदामन्य इवाम्बरात्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.29",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "never satisfied with slaying rakshasa chiefs",
+    "image": "fire never satisfied with wood and grass",
+    "quality": "insatiable consuming",
+    "sa": "नाग्निस्तृप्यति काष्ठानां तृणानां च यथा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.30",
+  "similes": [
+   {
+    "subject": "the fire",
+    "detail": "its flames in some places",
+    "image": "palasha (kimshuka) flowers",
+    "quality": "red colour",
+    "sa": "किंशुकसङ्काशाः"
+   },
+   {
+    "subject": "the fire",
+    "detail": "its flames in other places",
+    "image": "silk-cotton (shalmali) flowers",
+    "quality": "red colour",
+    "sa": "शाल्मलिसन्निभाः"
+   },
+   {
+    "subject": "the fire",
+    "detail": "its flames elsewhere",
+    "image": "saffron",
+    "quality": "saffron-red colour",
+    "sa": "कुङ्कुमसङ्काशाः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.31",
+  "similes": [
+   {
+    "subject": "Lanka",
+    "detail": "burnt by Hanuman",
+    "image": "the three cities burnt by Rudra",
+    "quality": "utterly burnt",
+    "sa": "रुद्रेण त्रिपुरं यथा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.33",
+  "similes": [
+   {
+    "subject": "the fire",
+    "detail": "joined by the wind",
+    "image": "the fire of cosmic dissolution at the end of an age",
+    "quality": "fierce speed and intensity",
+    "sa": "युगान्तकालानलतुल्यवेगः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.34",
+  "similes": [
+   {
+    "subject": "the fire",
+    "detail": "surrounding all Lanka",
+    "image": "a crore suns",
+    "quality": "dazzling brilliance",
+    "sa": "आदित्यकोटीसदृशः"
+   },
+   {
+    "subject": "the fire",
+    "detail": "with its many thunderous crackling sounds",
+    "image": "splitting the cosmic egg, the universe",
+    "quality": "world-shattering noise",
+    "sa": "भिन्दन्निवाण्डं"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.35",
+  "similes": [
+   {
+    "subject": "the clouds",
+    "detail": "filled with columns of smoke from the dying fire",
+    "image": "blue lotuses",
+    "quality": "dark blue colour",
+    "sa": "नीलोत्पलाभाः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.42",
+  "similes": [
+   {
+    "subject": "Lanka",
+    "detail": "overpowered by Hanuman's wrath, warriors slain",
+    "image": "a city struck down by a curse",
+    "quality": "ruined and stricken",
+    "sa": "शापोपहतेव"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.43",
+  "similes": [
+   {
+    "subject": "Lanka",
+    "detail": "full of terrified rakshasas and blazing flames",
+    "image": "the earth struck by the wrath of Brahma",
+    "quality": "devastated",
+    "sa": "स्वयम्भूकोपोपहतामिवावनिम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.54.45",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "on Trikuta's summit with a garland of flames from his tail",
+    "image": "the sun surrounded by its rays",
+    "quality": "radiant splendour",
+    "sa": "आदित्य इवांशुमाली"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.55.4",
+  "similes": [
+   {
+    "subject": "great men",
+    "detail": "restraining their risen anger with wisdom",
+    "image": "blazing fire subdued with water",
+    "quality": "quenching",
+    "sa": "दीप्तमग्निमिवाम्भसा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.55.7",
+  "similes": [
+   {
+    "subject": "a true man",
+    "detail": "casting off risen anger by forbearance",
+    "image": "a serpent casting off its old skin",
+    "quality": "shedding completely",
+    "sa": "यथोरगस्त्वचं जीर्णाम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.56.10",
+  "similes": [
+   {
+    "subject": "the Arishta mountain",
+    "detail": "with clouds hanging between its peaks",
+    "image": "one draped in an upper garment",
+    "quality": "covered, draped",
+    "sa": "सोत्तरीयमिवाम्भोदैः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.56.11",
+  "similes": [
+   {
+    "subject": "the Arishta mountain",
+    "detail": "touched by the sun's rays",
+    "image": "one joyfully awakened",
+    "quality": "awakening",
+    "sa": "बोध्यमानमिव प्रीत्या"
+   },
+   {
+    "subject": "the Arishta mountain",
+    "detail": "with its shining minerals",
+    "image": "one opening its eyes, the minerals as eyes",
+    "quality": "glistening, opening",
+    "sa": "उन्मिषन्तमिव लोचनैरिव धातुभिः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.56.12",
+  "similes": [
+   {
+    "subject": "the Arishta mountain",
+    "detail": "with the deep sound of rushing waters",
+    "image": "one reciting the Vedas",
+    "quality": "deep steady sound",
+    "sa": "प्राधीतमिव"
+   },
+   {
+    "subject": "the Arishta mountain",
+    "detail": "with the clear sounds of many waterfalls",
+    "image": "one singing",
+    "quality": "musical sound",
+    "sa": "प्रगीतमिव"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.56.13",
+  "similes": [
+   {
+    "subject": "the Arishta mountain",
+    "detail": "with its very tall deodar trees",
+    "image": "one standing with arms raised",
+    "quality": "upward-reaching",
+    "sa": "ऊर्ध्वबाहुमिव स्थितम्"
+   },
+   {
+    "subject": "the Arishta mountain",
+    "detail": "with the roar of its waterfalls",
+    "image": "one crying out on all sides",
+    "quality": "loud resounding",
+    "sa": "प्राक्रुष्टमिव सर्वतः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.56.14",
+  "similes": [
+   {
+    "subject": "the Arishta mountain",
+    "detail": "with its dark autumn forests shaking",
+    "image": "one trembling",
+    "quality": "trembling",
+    "sa": "वेपमानमिव"
+   },
+   {
+    "subject": "the Arishta mountain",
+    "detail": "with hollow bamboos sounding in the wind",
+    "image": "one playing the flute",
+    "quality": "piping sound",
+    "sa": "कूजन्तमिव कीचकैः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.56.15",
+  "similes": [
+   {
+    "subject": "the Arishta mountain",
+    "detail": "with its terrible poisonous snakes",
+    "image": "one hissing in fury",
+    "quality": "angry hissing",
+    "sa": "निश्श्वसन्तमिवामर्षात्"
+   },
+   {
+    "subject": "the Arishta mountain",
+    "detail": "with its deep mist-covered caves",
+    "image": "one absorbed in meditation",
+    "quality": "deep stillness",
+    "sa": "ध्यायन्तमिव गह्वरैः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.56.16",
+  "similes": [
+   {
+    "subject": "the Arishta mountain",
+    "detail": "with clouds for its feet",
+    "image": "one setting out on a journey in all directions",
+    "quality": "striding outward",
+    "sa": "मेघपादनिभैः पादैः प्रक्रान्तमिव"
+   },
+   {
+    "subject": "the Arishta mountain",
+    "detail": "with its cloud-garlanded peaks",
+    "image": "one stretching or yawning in the sky",
+    "quality": "stretching upward",
+    "sa": "जृम्भमाणमिवाकाशे"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.56.25",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "leaping into the sky towards the north",
+    "image": "the Wind-God himself",
+    "quality": "swift passage through the sky",
+    "sa": "मारुत इवाकाशं"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.56.27",
+  "similes": [
+   {
+    "subject": "the trees",
+    "detail": "broken by the force of Hanuman's thighs",
+    "image": "trees struck by Indra's thunderbolt",
+    "quality": "shattered and falling",
+    "sa": "शक्रायुधहता इव"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.4",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "crossing the boundless sky unwearied",
+    "image": "a huge ship crossing the ocean",
+    "quality": "steady crossing",
+    "sa": "महानौरिव सागरम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.5",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "flying through the air",
+    "image": "one swallowing the sky",
+    "quality": "vast, all-devouring",
+    "sa": "ग्रसमान इवाकाशं"
+   },
+   {
+    "subject": "Hanuman",
+    "detail": "flying high",
+    "image": "one grazing the moon",
+    "quality": "lofty reach",
+    "sa": "ताराधिपमिवोल्लिखन्"
+   },
+   {
+    "subject": "Hanuman",
+    "detail": "flying through the heavens",
+    "image": "one carrying off the sky with its stars and the sun",
+    "quality": "vast sweep",
+    "sa": "हरन्निव सनक्षत्रं गगनं सार्कमण्डलम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.8",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "entering and emerging from the clouds again and again",
+    "image": "the moon hidden and revealed by clouds",
+    "quality": "alternately hidden and visible",
+    "sa": "चन्द्रमा इव लक्ष्यते"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.9",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "clad in white, appearing and disappearing among dense clouds",
+    "image": "the moon in the sky",
+    "quality": "bright, now seen now hidden",
+    "sa": "चन्द्रायतेऽम्बरे"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.10",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "tearing through clusters of clouds",
+    "image": "Garuda in the sky",
+    "quality": "swift, mighty flight",
+    "sa": "तार्क्ष्यायमाणो गगने"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.13",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "speeding on after touching Mount Mainaka",
+    "image": "an arrow released from the bowstring",
+    "quality": "great speed",
+    "sa": "ज्यामुक्त इव नाराचः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.14",
+  "similes": [
+   {
+    "subject": "Mount Mahendra",
+    "detail": "",
+    "image": "a cloud",
+    "quality": "dark, massive",
+    "sa": "मेघसङ्काशम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.19",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "the roar from the speed of his thighs",
+    "image": "the thunder of a great cloud driven by the wind",
+    "quality": "deep thunderous sound",
+    "sa": "वातनुन्नस्य तोयदस्येव गर्जितम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.20",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "his mighty roar",
+    "image": "the rolling of thunder",
+    "quality": "thunderous sound",
+    "sa": "पर्जन्यनिनदोपमम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.26",
+  "similes": [
+   {
+    "subject": "the monkeys",
+    "detail": "waving flowering branches on the tree-tops",
+    "image": "clothes waved in welcome",
+    "quality": "waving",
+    "sa": "वासांसीव"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.27",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "roaring",
+    "image": "the wind roaring when hidden in a mountain cave",
+    "quality": "deep echoing roar",
+    "sa": "गिरिगह्वरसंलीनो यथा गर्जति मारुतः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.28",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "swooping down towards the vanaras",
+    "image": "a dense rain-cloud",
+    "quality": "huge dark mass",
+    "sa": "अभ्रघनसङ्काशम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.29",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "descending on Mahendra's peak",
+    "image": "a mountain",
+    "quality": "huge size",
+    "sa": "गिरिनिभः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.30",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "landing from the sky by a mountain stream",
+    "image": "a winged mountain falling from the sky with its wings cut off",
+    "quality": "huge mass falling",
+    "sa": "छिन्नपक्ष इवाकाशात् पपात धरणीधरः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.41",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "embraced by the delighted monkeys",
+    "image": "an elephant",
+    "quality": "massive and mighty",
+    "sa": "वारणोपमम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.57.47",
+  "similes": [
+   {
+    "subject": "Angada",
+    "detail": "surrounded by many monkeys",
+    "image": "Indra, lord of the devas, worshipped by the gods in heaven",
+    "quality": "honoured leader among followers",
+    "sa": "उपास्यमानो विबुधैर्दिवि देवपतिर्यथा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.58.10",
+  "similes": [
+   {
+    "subject": "Mainaka",
+    "detail": "its peak struck by Hanuman's tail",
+    "image": "the sun",
+    "quality": "shining brilliance",
+    "sa": "सूर्यसङ्काशम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.58.33",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "leaping into the vast sky after Surasa",
+    "image": "Garuda",
+    "quality": "soaring flight",
+    "sa": "गरुडो यथा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.58.43",
+  "similes": [
+   {
+    "subject": "Simhika",
+    "detail": "falling into the salty ocean, her heart torn",
+    "image": "a mountain",
+    "quality": "huge size",
+    "sa": "पर्वतसङ्काशा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.58.47",
+  "similes": [
+   {
+    "subject": "Lankini",
+    "detail": "rising before Hanuman with a loud laugh",
+    "image": "a cloud at the dissolution of the universe",
+    "quality": "dark, huge and terrifying",
+    "sa": "कल्पान्तघनसन्निभा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.58.57",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "surrounded by cruel flesh-eating rakshasis",
+    "image": "a deer surrounded by tigresses",
+    "quality": "helpless among predators",
+    "sa": "व्याघ्रीभिर्हरिणीमिव"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.58.59",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "lying on the ground, pale-limbed",
+    "image": "a lotus plant at the coming of winter",
+    "quality": "paleness, withering",
+    "sa": "पद्मिनीव हिमागमे"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.58.63",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "hidden in the Shimshupa tree",
+    "image": "a bird in dense foliage",
+    "quality": "small and hidden",
+    "sa": "पक्षीव गहने"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.58.73",
+  "similes": [
+   {
+    "subject": "Ravana",
+    "detail": "blazing with anger at Sita's harsh words",
+    "image": "fire fed by dry fuel",
+    "quality": "sudden blazing",
+    "sa": "चितास्थ इव पावकः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.58.80",
+  "similes": [
+   {
+    "subject": "the rakshasis guarding Sita",
+    "detail": "their threats, as Sita regarded them",
+    "image": "grass",
+    "quality": "worthlessness",
+    "sa": "तृणवत्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.58.108",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "his body grown before destroying the grove",
+    "image": "a mountain",
+    "quality": "huge size",
+    "sa": "पर्वतसन्निभः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.58.155",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "burning Lanka calmly with his blazing tail",
+    "image": "the fire at the end of an age burning all beings",
+    "quality": "all-consuming destruction",
+    "sa": "युगान्ताग्निरिव प्रजाः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.59.26",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "surrounded by rakshasis, worn by grief",
+    "image": "the crescent moon surrounded by streaks of cloud",
+    "quality": "dimmed radiance",
+    "sa": "मेघलेखापरिवृता चन्द्रलेखेव निष्प्रभा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.59.28",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "single-minded in devotion to Rama",
+    "image": "Paulomi (Shachi) devoted to Indra",
+    "quality": "undivided devotion",
+    "sa": "पौलोमीव पुरन्दरे"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.59.31",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "lying on the ground, pale-limbed",
+    "image": "a lotus withered at the coming of winter",
+    "quality": "paleness, withering",
+    "sa": "पद्मिनीव हिमागमे"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
+ },
+ {
+  "n": "5.59.35",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "emaciated by separation from Rama",
+    "image": "the learning of one who studies on the first day of the lunar fortnight",
+    "quality": "wasting away",
+    "sa": "प्रतिपत्पाठशीलस्य विद्येव"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 51-60"
  }
 ]
