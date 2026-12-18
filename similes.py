@@ -168,10 +168,12 @@ def build(helpers):
         return kind_of(r[1]["image"])
 
     sargas = sorted({int(e["n"].split(".")[1]) for e, _, _ in rows})
-    span = f"Sargas {sargas[0]}–{sargas[-1]}" if len(sargas) > 1 else f"Sarga {sargas[0]}"
+    span = f"Sargas {sargas[0]}–{sargas[-1]} so far" if len(sargas) > 1 else f"Sarga {sargas[0]} so far"
+    if sargas[-1] >= 68 and sargas[0] == 1:
+        span = "all 68 sargas"
     main_html = (
         '  <main class="content static-page similes-page" id="content">\n'
-        f'    <p>Valmiki\'s similes in the Sundarakanda ({span} so far): {len(rows)} similes. Each is listed with '
+        f'    <p>Valmiki\'s similes in the Sundarakanda ({span}): {len(rows)} similes. Each is listed with '
         'its shloka; tap a shloka number to read it in its sarga. Grouped two ways - <a href="#by-subject">by what is '
         'described</a> and <a href="#by-image">by the kind of image</a>.</p>\n'
         + section("By subject", lambda r: r[1]["subject"], False) + "\n"
