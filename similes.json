@@ -5656,5 +5656,852 @@
   ],
   "note": "",
   "doc": "sundarakanda similes sargas 21-30"
+ },
+ {
+  "n": "5.31.6",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "his face",
+    "image": "the moon, lord of the stars",
+    "quality": "beauty and pleasing radiance",
+    "sa": "ताराधिपनिभाननः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.31.19",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "as Sita first saw him in the tree",
+    "image": "the sun standing at its rising",
+    "quality": "radiance",
+    "sa": "सूर्यमिवोदयस्थम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.32.2",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "as Sita saw him",
+    "image": "a cluster of blooming Ashoka flowers",
+    "quality": "bright reddish glow",
+    "sa": "फुल्लाशोकोत्कराभासम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.32.8",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "fainting on seeing Hanuman",
+    "image": "one whose life has departed",
+    "quality": "lifeless stillness",
+    "sa": "गतासुकल्पेव"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.32.10",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "his face",
+    "image": "the full moon",
+    "quality": "beauty and radiance",
+    "sa": "इन्दुपूर्णप्रतिमाननेन"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.33.1",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "his face",
+    "image": "red coral",
+    "quality": "red colour",
+    "sa": "विद्रुमप्रतिमाननः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.33.4",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "tears of sorrow flowing from her eyes",
+    "image": "water trickling from white lotus petals",
+    "quality": "drops falling from lovely lotus-like eyes",
+    "sa": "पुण्डरीकपलाशाभ्यां विप्रकीर्णमिवोदकम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.34.13",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "her face",
+    "image": "the moon",
+    "quality": "beauty",
+    "sa": "शशिनिभानना"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.34.19",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "drawing away Sita's mind with talk of Rama",
+    "image": "a river current carrying away its bank",
+    "quality": "irresistibly carrying away",
+    "sa": "नदीकूलं यथा रयः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.34.28",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "his radiance",
+    "image": "the sun",
+    "quality": "radiance",
+    "sa": "आदित्य इव तेजस्वी"
+   },
+   {
+    "subject": "Rama",
+    "detail": "loved by the world",
+    "image": "the moon",
+    "quality": "dear to all",
+    "sa": "लोककान्तश्शशी यथा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.34.30",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "his handsome form",
+    "image": "Kandarpa, the god of love, in bodily form",
+    "quality": "beauty and charm",
+    "sa": "कन्दर्प इव मूर्तिमान्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.34.33",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "his arrows released in anger",
+    "image": "blazing fires",
+    "quality": "burning, fiery",
+    "sa": "ज्वलद्भिरिव पावकैः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.35.9",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "in brilliance",
+    "image": "the sun",
+    "quality": "brilliance",
+    "sa": "तेजसाऽदित्यसङ्काशः"
+   },
+   {
+    "subject": "Rama",
+    "detail": "in forbearance",
+    "image": "the earth",
+    "quality": "patience, bearing all",
+    "sa": "क्षमया पृथिवीसमः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.35.36",
+  "similes": [
+   {
+    "subject": "Sugriva",
+    "detail": "on hearing of Rama's sorrow",
+    "image": "the sun seized by an eclipsing planet",
+    "quality": "losing all lustre",
+    "sa": "ग्रहग्रस्त इवांशुमान्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.35.44",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "tormented by not seeing Sita",
+    "image": "a volcanic mountain burning with a great blazing fire",
+    "quality": "constant inner burning",
+    "sa": "अग्निनेवाग्निपर्वतः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.35.45",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "tormented by sleeplessness, grief and anxiety",
+    "image": "a fire-chamber heated by its fires",
+    "quality": "being burned from within",
+    "sa": "अग्न्यगारमिवाग्नयः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.35.46",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "shaken by grief at not seeing Sita",
+    "image": "a lofty mountain shaken by a great earthquake",
+    "quality": "the steady one shaken",
+    "sa": "महता भूमिकम्पेन महानिव शिलोच्चयः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.35.54",
+  "similes": [
+   {
+    "subject": "the monkeys",
+    "detail": "sent out by Sugriva",
+    "image": "great mountains",
+    "quality": "huge size",
+    "sa": "अद्रिराजप्रतीकाशाः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.35.86",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "her face shining with joy",
+    "image": "the moon released from Rahu",
+    "quality": "brightness regained after darkness",
+    "sa": "राहुमुक्त इवोडुराट्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.36.5",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "her face",
+    "image": "the moon released from Rahu",
+    "quality": "shining again",
+    "sa": "राहुमुक्त इवोडुराट्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.36.13",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "burning the earth in anger",
+    "image": "the fire that rises at the end of an age",
+    "quality": "all-consuming fury",
+    "sa": "युगान्ताग्निरिवोत्थितः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.36.28",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "his face drying up in sorrow without Sita",
+    "image": "a lotus wilting in the sun when the water is gone",
+    "quality": "withering",
+    "sa": "जलक्षये पद्ममिवातपेन"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.36.33",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "who would bring Sita back",
+    "image": "Indra bringing back Shachi",
+    "quality": "rescuing his wife",
+    "sa": "शचीमिव पुरन्दरः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.36.37",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "finding no peace in his grief",
+    "image": "an elephant struck by a lion",
+    "quality": "anguish, no rest",
+    "sa": "सिंहार्दित इव द्विपः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.36.39",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "his face",
+    "image": "the risen full moon",
+    "quality": "beauty, radiance",
+    "sa": "पूर्णचन्द्रमिवोदितम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.36.40",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "seated on Mount Prasravana",
+    "image": "Indra seated on the head of Airavata, the king of elephants",
+    "quality": "majesty",
+    "sa": "शतक्रतुमिवासीनं नागराजस्य मूर्धनि"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.36.47",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "sorrow eased by Rama's praise yet sharing his grief",
+    "image": "an autumn night whose moon is still veiled by a few clouds",
+    "quality": "brightness partly clouded",
+    "sa": "साम्बुदशेषचन्द्रा निशेव"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.37.1",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "her face",
+    "image": "the full moon",
+    "quality": "beauty, radiance",
+    "sa": "पूर्णचन्द्रनिभानना"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.37.3",
+  "similes": [
+   {
+    "subject": "fate",
+    "detail": "dragging a person along in good times and bad",
+    "image": "one who drags a man bound with a rope",
+    "quality": "irresistible control",
+    "sa": "रज्ज्वेव पुरुषं बद्ध्वा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.37.5",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "struggling to reach the end of his grief",
+    "image": "an exhausted man swimming in the ocean after his boat is wrecked",
+    "quality": "helpless struggle",
+    "sa": "प्लवमानः परिश्रान्तो हतनौस्सागरे यथा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.37.15",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "knowing Rama's prowess",
+    "image": "Shachi, who knows Indra's prowess",
+    "quality": "a wife's sure knowledge of her husband's power",
+    "sa": "शक्रस्येव पुलोमजा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.37.21",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "carrying Sita to Rama today",
+    "image": "the fire carrying the offered oblation to Indra",
+    "quality": "swift, sure delivery",
+    "sa": "हव्यं हुतमिवानलः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.37.22",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "resolute, with Lakshmana",
+    "image": "Vishnu when slaying the daityas",
+    "quality": "determination",
+    "sa": "विष्णुं दैत्यवधे यथा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.37.23",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "seated in his hermitage",
+    "image": "Indra seated on the head of Airavata, the king of elephants",
+    "quality": "majesty",
+    "sa": "पुरन्दरमिवासीनं नागराजस्य मूर्धनि"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.37.24",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "uniting with Rama",
+    "image": "Rohini united with the moon",
+    "quality": "union of a devoted pair",
+    "sa": "शशाङ्केनेव रोहिणी"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.37.35",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "in his enlarged form",
+    "image": "the Meru and Mandara mountains",
+    "quality": "huge size",
+    "sa": "मेरुमन्दरसङ्काशो"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.37.36",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "in his enlarged form",
+    "image": "a mountain",
+    "quality": "huge size",
+    "sa": "पर्वतसङ्काशः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.37.64",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "in battle with Lakshmana",
+    "image": "a blazing fire fanned by the wind",
+    "quality": "irresistible",
+    "sa": "हुताशनं दीप्तमिवानिलेरितम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.37.65",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "standing firm in battle with Lakshmana",
+    "image": "an intoxicated elephant of the quarters",
+    "quality": "unstoppable might",
+    "sa": "दिशागजं मत्तमिव"
+   },
+   {
+    "subject": "Rama",
+    "detail": "with arrows for flames",
+    "image": "the sun at the end of an age",
+    "quality": "fierce, unbearable",
+    "sa": "युगान्तसूर्यप्रतिमं"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.38.11",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "",
+    "image": "a daughter of the devas",
+    "quality": "divine beauty",
+    "sa": "सुरसुतोपमा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.38.25",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "breathing hard in anger",
+    "image": "a venomous serpent",
+    "quality": "angry hissing",
+    "sa": "आशीविष इव क्रुद्ध श्वसन्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.38.30",
+  "similes": [
+   {
+    "subject": "the kusha blade",
+    "detail": "charged with the Brahma weapon",
+    "image": "the fire of destruction at the end of time",
+    "quality": "blazing",
+    "sa": "दीप्त इव कालाग्निः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.38.42",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "in depth",
+    "image": "the ocean",
+    "quality": "boundless, unshakable depth",
+    "sa": "सागरोपमम्"
+   },
+   {
+    "subject": "Rama",
+    "detail": "as lord of the earth",
+    "image": "Indra",
+    "quality": "sovereign power",
+    "sa": "वासवोपमम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.38.55",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "",
+    "image": "a daughter of the devas",
+    "quality": "divine beauty",
+    "sa": "सुरसुतोपमा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.38.60",
+  "similes": [
+   {
+    "subject": "Lakshmana",
+    "detail": "his conduct towards Rama",
+    "image": "one treating his father",
+    "quality": "reverence",
+    "sa": "पितृवद्वर्तते रामे"
+   },
+   {
+    "subject": "Lakshmana",
+    "detail": "his conduct towards Sita",
+    "image": "one treating his mother",
+    "quality": "reverent care",
+    "sa": "मातृवन्मां समाचरन्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.38.68",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "to be rescued from Ravana",
+    "image": "Kaushiki rescued from the netherworld",
+    "quality": "rescue from captivity",
+    "sa": "पातालादिव कौशिकीम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.38.73",
+  "similes": [
+   {
+    "subject": "Hanuman",
+    "detail": "relieved, setting out on the return journey",
+    "image": "a mountain freed from the shaking of a great wind",
+    "quality": "steadiness regained, at ease",
+    "sa": "गिरिरिव पवनावधूतमुक्तः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.39.23",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "tormented by grief when Hanuman leaves",
+    "image": "someone being set on fire",
+    "quality": "burning torment",
+    "sa": "दीपयन्निव"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.39.41",
+  "similes": [
+   {
+    "subject": "Rama and Lakshmana",
+    "detail": "coming to Sita on Hanuman's back",
+    "image": "the risen moon and sun",
+    "quality": "radiance",
+    "sa": "चन्द्रसूर्याविवोदितौ"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.39.44",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "as Sita will soon see him",
+    "image": "a blazing fire",
+    "quality": "fiery splendour",
+    "sa": "प्रज्वलन्तमिवानलम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.39.45",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "reunited with Rama",
+    "image": "Rohini united with the moon",
+    "quality": "union with her beloved",
+    "sa": "शशाङ्केनिव रोहिणी"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.39.49",
+  "similes": [
+   {
+    "subject": "the monkeys",
+    "detail": "the assembled monkey heroes",
+    "image": "lordly elephants",
+    "quality": "huge size",
+    "sa": "वारणेन्द्राभान्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.39.50",
+  "similes": [
+   {
+    "subject": "the monkeys",
+    "detail": "the troops of monkey chiefs",
+    "image": "mountains and clouds",
+    "quality": "huge bodies",
+    "sa": "शैलाम्बुदनिकाशानाम्"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.39.51",
+  "similes": [
+   {
+    "subject": "Rama",
+    "detail": "struck by the arrow of Manmatha",
+    "image": "an elephant wounded by a lion",
+    "quality": "finding no respite",
+    "sa": "सिंहार्दितः इव द्विपः"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.39.52",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "protected by her husband",
+    "image": "Shachi with her husband Indra",
+    "quality": "having a mighty protector",
+    "sa": "शचीव पत्या शक्रेण"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.39.53",
+  "similes": [
+   {
+    "subject": "Rama and Lakshmana",
+    "detail": "the brothers who are Sita's refuge",
+    "image": "fire and wind",
+    "quality": "irresistible might",
+    "sa": "अग्निमारुतकल्पौ"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.40.2",
+  "similes": [
+   {
+    "subject": "Sita",
+    "detail": "rejoicing at Hanuman's pleasant words",
+    "image": "the earth with half-grown crops receiving rain",
+    "quality": "relief and joy",
+    "sa": "अर्धसञ्जातसस्येव वृष्टिं प्राप्य वसुन्धरा"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
+ },
+ {
+  "n": "5.40.22",
+  "similes": [
+   {
+    "subject": "Rama and Lakshmana",
+    "detail": "",
+    "image": "lions",
+    "quality": "valour",
+    "sa": "सिंहसङ्काशौ"
+   }
+  ],
+  "note": "",
+  "doc": "sundarakanda similes sargas 31-40"
  }
 ]
