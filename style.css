@@ -1529,6 +1529,8 @@ body.chant-open { padding-bottom: 5.5rem; }
 .quiz-opts.sa .quiz-opt { font-size: 1.15em; }
 .quiz-subj { font-weight: 600; }
 /* Similes page (similes.py) */
+/* The reading area stays parchment in dark mode, so the Similes and Word plays pages keep the light colours inside it */
+[data-theme="dark"] .similes-page { --bg-card: #fffaf0; --ink: #2a1810; --ink-soft: #5a4030; --accent: #c0392b; --rule: #e6d3a3; color: #2a1810; }
 .similes-page h2 { margin-top: 1.6rem; }
 .simile-group { border: 1px solid var(--rule); border-radius: 10px; margin: .5rem 0; background: var(--bg-card); }
 .simile-group > summary { cursor: pointer; padding: .6rem .9rem; font-weight: 600; }
