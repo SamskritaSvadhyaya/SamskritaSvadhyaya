@@ -283,6 +283,10 @@ Source = ONLY the owner's Google Doc "Narayaneeyam Word Plays" (Narayaneeyam Dri
 "word = meaning in this shloka | other meaning" ("| ..." left out for a yamaka), "Note: ...", and "Check: ..." reminders
 (ignored). `python wordplays.py import <download.json>` -> `quiz/wordplays.json` (commit it; prints "!" problems), then
 `build.py home` (quiz.py attaches them as `p`). The update buttons accept the doc too. No wordplays.json = no word-play questions.
+**Word plays page** (owner's request 2026-12-18, "like the similes list"): `build.py home` -> wordplays.build makes `wordplays/`
+(noindex, owner-only-page like Similes, not in the sitemap): each play's table (word / meaning in this shloka / other meaning),
+note and folded shloka, grouped by kind (wordplays.py KINDS, from the entry title: Yamaka, Shlesha, Virodhabhasa, names, other)
+and by ten dashakas; plus an owner-only "Word plays" link above the Narayaneeyam dashaka list. Same doc, same import.
 
 ## Similes (Sundarakanda, owner + study members only, 2026-12-17)
 

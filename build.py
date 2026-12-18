@@ -613,6 +613,8 @@ def build_home(_args=None):
     themes.build({"render_chrome": render_chrome, "fill": fill})
     import similes                                  # Sundarakanda similes page (owner's checked doc)
     similes.build({"render_chrome": render_chrome, "fill": fill, "STATIC_HERO": STATIC_HERO})
+    import wordplays                                # Narayaneeyam word plays page (owner's checked doc)
+    wordplays.build({"render_chrome": render_chrome, "fill": fill, "STATIC_HERO": STATIC_HERO})
     progress_notes()
     audio_manifest()
     stamp_assets()

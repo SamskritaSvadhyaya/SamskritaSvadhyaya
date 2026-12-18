@@ -1541,3 +1541,8 @@ body.chant-open { padding-bottom: 5.5rem; }
 .simile-shloka > summary { cursor: pointer; font-size: .85rem; color: var(--ink-soft); }
 .simile-shloka p { margin: .3rem 0 .2rem; }
 .simile-note { font-size: .92rem; font-style: italic; }
+/* Word plays page (wordplays.py) */
+.wp-table { border-collapse: collapse; margin: .4rem 0 .2rem; width: 100%; font-size: .95rem; }
+.wp-table th, .wp-table td { text-align: left; padding: .25rem .5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.wp-table th { font-size: .8rem; color: var(--ink-soft); font-weight: 600; }
+.wp-word { color: var(--accent); white-space: nowrap; font-size: 1.05em; }
