@@ -296,7 +296,11 @@ for a shloka with several similes (only when their subjects read differently). T
 = no page, no link, no questions. **Later batches = their own doc** (owner's choice 2026-12-18; the Drive tool can't edit a doc's
 text): Claude drafts "Sundarakanda Similes – draft Sargas N-M" in the Sundarakanda folder (the updaters ignore drafts), she checks it,
 then Claude renames it "Sundarakanda Similes Sargas N-M" (update_file title) and imports it; each import replaces only that doc's
-entries (`doc` field). Sargas 11-20 doc id `1TgxifLXQar_a_Ir8PdNudpAqvP8D3DOrt9b2_1Go5Gg`.
+entries (`doc` field). **All 68 sargas done (2026-12-18).** Doc ids: Sargas 11-20 `1TgxifLXQar_a_Ir8PdNudpAqvP8D3DOrt9b2_1Go5Gg`,
+21-30 `18uQXhzQyuAIGw2cGXBQbtNjVDudXu_FWToBNd5Oywts`, 31-40 `1Mz6h7E0Xpqi7kQvDxh7CPemiqdQ-GvVk_B6TI28dlTw`, 41-50
+`1VcL7-TjXu7C3oHpYIRdBUhaBNxZFvdRhy2RvGkKKCRA`, 51-60 `1-OtEmk8x6hsa2eyd9G_zQ3Dr3WOOP9vSsyAzrZk26rQ`, 61-68
+`19pKYzGNemaF8A_8L5LB3-RW6S7AqzfJxunb2UzHWI6U`. What the owner removed when checking (so leave out in any redraft): "as if"
+idioms, plain sameness ("like Kubera", "like Indra"), comparisons of situations, doubtful grammar.
 
 ## Copyright and licence
 
