@@ -161,7 +161,7 @@ def main():
     sims = {}
     sp = ROOT / "similes.json"
     for e in (json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else []):
-        sims[e["n"]] = [[x["subject"], x["detail"], x["image"], x["quality"]] for x in e["similes"]]
+        sims.setdefault(e["n"], []).extend([x["subject"], x["detail"], x["image"], x["quality"]] for x in e["similes"])
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.json"):           # (quiz/wordplays.json sits one level up, so it is kept)
         old.unlink()

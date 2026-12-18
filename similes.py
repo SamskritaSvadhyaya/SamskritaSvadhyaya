@@ -15,6 +15,11 @@ reminders for the owner and are ignored.
 
     python similes.py import <download.json>    # doc (HTML export) -> similes.json, then build.py home
 
+Several docs (owner's choice 2026-12-18): the main doc "Sundarakanda Similes" (Sargas 1-10) and one doc per later batch,
+"Sundarakanda Similes Sargas 11-20" etc. Claude drafts a batch as "Sundarakanda Similes – draft Sargas N-M" (ignored by
+this script and the update buttons) and renames it, dropping "draft", once the owner has checked it. Importing a doc
+replaces only that doc's entries in similes.json (each entry records its doc as "doc").
+
 Uses: the Similes page `similes/` (owner + study members only, like Themes: noindex, owner-only-page,
 not in the sitemap; grouped by what is described and by the kind of image), an owner-only link on
 the Sundarakanda page, and quiz questions (quiz.py attaches them to the Sundarakanda shlokas as `sim`).
@@ -28,6 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "similes.json"
+DOC_TITLE = re.compile(r"Sundarakanda\s+Similes(\s+Sargas\s+\d+\s*[-–]\s*\d+)?", re.I)   # never a "draft"
 HEAD = re.compile(r"^\s*(5)\s*\.\s*(\d+)\s*\.\s*(\d+)\s*(?:[—–:-].*)?$")
 ITEM = re.compile(r"^\s*([^=|]+?)\s*=\s*([^|]+?)\s*(?:\|\s*([^|]*?)\s*)?(?:\|\s*(.*?)\s*)?$")
 NOTE = re.compile(r"^\s*Note\s*[:\-–]\s*(.*)$", re.I)
@@ -200,15 +206,27 @@ def _link(on):
 def main():
     if len(sys.argv) != 3 or sys.argv[1] != "import":
         sys.exit(__doc__)
+    title = re.sub(r"\s+", " ", json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")).get("title", "Sundarakanda Similes")).strip()
+    if not DOC_TITLE.fullmatch(title):
+        sys.exit(f"Not a checked Similes doc: {title!r} (a draft is moved in by renaming it once checked)")
+    key = re.sub(r"[–-]", "-", title.lower())
     data, problems = parse(lines_of(sys.argv[2]))
+    for e in data:
+        e["doc"] = key
+    others = [e for e in load() if e.get("doc", "sundarakanda similes") != key]
     known = shlokas()
     for e in data:
         if known and e["n"] not in known:
             problems.append(f"{e['n']}: no such shloka on the site (yet)")
-    DATA.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    for e in data:
+        if any(o["n"] == e["n"] for o in others):
+            problems.append(f"{e['n']}: also in another Similes doc - both are kept")
+    allx = sorted(others + data, key=lambda e: [int(x) for x in e["n"].split(".")])
+    DATA.write_text(json.dumps(allx, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for p in problems:
         print("!", p)
-    print(f"{sum(len(e['similes']) for e in data)} simile(s) in {len(data)} shloka(s) -> similes.json; "
+    print(f"{sum(len(e['similes']) for e in data)} simile(s) in {len(data)} shloka(s) from {title} -> similes.json "
+          f"({sum(len(e['similes']) for e in allx)} in all); "
           "now run: python build.py home")
 
 

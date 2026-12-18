@@ -205,7 +205,7 @@ def update_one(path, log):
             log("  Word plays: " + out.splitlines()[-1].split(";")[0])
             return "Narayaneeyam Word Plays"
 
-        if re.fullmatch(r"Sundarakanda\s+Similes", title, re.I):               # similes page + quiz
+        if re.fullmatch(r"Sundarakanda\s+Similes(\s+Sargas\s+\d+\s*[-–]\s*\d+)?", title, re.I):   # not a "draft"               # similes page + quiz
             out = run("similes.py", "import", wrap(title, data, tmp))
             for line in out.splitlines():
                 if line.strip().startswith("!"):

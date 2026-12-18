@@ -293,7 +293,10 @@ owner-only-page, not in the sitemap; groups by subject and by kind of image - si
 above the Sundarakanda chapter list, and (quiz.py) `sim` on the Sundarakanda shlokas: quiz.js asks about one question in five in
 The Story of Hanuman as a simile - "what does the poet compare X to?", "what does the poet compare to Y?", or match-the-following
 for a shloka with several similes (only when their subjects read differently). The update buttons accept the doc. No similes.json
-= no page, no link, no questions. Next batches: draft Sargas 11+ the same way and add them to the doc for her to check.
+= no page, no link, no questions. **Later batches = their own doc** (owner's choice 2026-12-18; the Drive tool can't edit a doc's
+text): Claude drafts "Sundarakanda Similes – draft Sargas N-M" in the Sundarakanda folder (the updaters ignore drafts), she checks it,
+then Claude renames it "Sundarakanda Similes Sargas N-M" (update_file title) and imports it; each import replaces only that doc's
+entries (`doc` field). Sargas 11-20 doc id `1TgxifLXQar_a_Ir8PdNudpAqvP8D3DOrt9b2_1Go5Gg`.
 
 ## Copyright and licence
 
