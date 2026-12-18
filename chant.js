@@ -73,7 +73,8 @@ export async function init({ base, path }) {
     const { el, meaning, extra } = findElements(main, id);
     const text = meaningText(meaning);
     const rec = recorded[id] && letters(recorded[id]) === letters(text) ? mp3Base + id + '.en.mp3' : null;
-    return { id, src: mp3Base + id + '.mp3', el, extra, meaning, text, rec };
+    const file = (!Array.isArray(entry) && entry.files && entry.files[id]) || id;   // renumbered shloka: its old recording
+    return { id, src: mp3Base + file + '.mp3', el, extra, meaning, text, rec };
   });
   const labelOf = it => {
     const part = it.id.split('.').pop();

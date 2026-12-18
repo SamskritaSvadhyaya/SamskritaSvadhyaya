@@ -219,7 +219,7 @@
   } catch {}
 
   // ---- Header "Go to shloka": text -> chapter -> shloka ----
-  const VERSES_VERSION = 'c2c699aef2';
+  const VERSES_VERSION = '2c44ab82fd';
   (() => {
     const controls = document.querySelector('.controls');
     const header = document.querySelector('.site-header');
@@ -468,7 +468,7 @@
 
   // Chanting player (owner + study members only for now): chant.js finds the chapter's recordings
   // in audio/manifest.json and adds a "♪ Chant" button if there are any.
-  const CHANT_JS_VERSION = '7ba7ea1ec3';
+  const CHANT_JS_VERSION = '1e95942803';
   try {
     if (readable && flagged() && (localStorage.getItem('ss-study') === '1' || localStorage.getItem('ss-owner') === '1'))
       import(base + 'chant.js?v=' + CHANT_JS_VERSION).then(m => m.init({ base, path })).catch(() => {});

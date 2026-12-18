@@ -826,6 +826,8 @@ def audio_manifest():
         rel = f.parent.relative_to(root).as_posix() + "/"
         r = json.loads(f.read_text(encoding="utf-8"))
         out[rel] = {"base": r["base"], "clips": sorted(r["clips"], key=key)}
+        if r.get("files"):                      # shloka renumbered on the page: clip id -> the mp3 recorded under the old number
+            out[rel]["files"] = r["files"]
     text = json.dumps(out, ensure_ascii=False, indent=0, sort_keys=True) + "\n"
     f = root / "manifest.json"
     if not f.exists() or f.read_text(encoding="utf-8") != text:

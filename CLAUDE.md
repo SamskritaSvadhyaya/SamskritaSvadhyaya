@@ -247,7 +247,10 @@ meanings.json, voice.txt. build.py turns remote.json into a manifest entry {base
 Geeta .en.mp3 stay in the repo. meaning_audio.py records with Parler (voice.txt "parler-mary-2"; a folder in an older
 voice is re-recorded) and uploads remote chapters' .en.mp3 to HF; the workflow needs repo secret `HF_TOKEN` (owner's
 HF write token; never ask her to paste it to Claude). Clip ids may be dotted ("5.1.12", "5.1.dhyana"): use the last
-segment. A shloka number typed oddly on a page ("॥ 4 ॥", "15. 3") makes the extractor join it to the next shloka
+segment. **Renumbered shlokas (text unchanged) need no re-chant**: remote.json may carry `"files": {clip id: mp3 stem}`
+(build.py passes it into the manifest, chant.js plays that file) and timings.json keys are renamed - done for Sundarakanda
+5.64.34-39 (2026-12-18; the old page skipped 34, recordings are 5.64.35-40). Drop the map if that sarga is ever re-chanted.
+A shloka number typed oddly on a page ("॥ 4 ॥", "15. 3") makes the extractor join it to the next shloka
 (happened for N 3.4, 15.3, 16.4, 16.5): fix the doc number.
 
 ## Quiz (owner + study members only, built 2026-12-16)
