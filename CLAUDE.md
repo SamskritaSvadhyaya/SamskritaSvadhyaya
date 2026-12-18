@@ -273,8 +273,8 @@ grammatical form of X?" (grammar notes, asked as the terms only - "कर्त�
 give it away), tagged "From your Ashtadhyayi notes"; every answer on a shloka with notes shows them ("Your notes on
 this shloka"). Other small print (Anvaya, literal meaning of the anvaya, remarks without "src") is not used - until "End quiz" (score + shlokas to read again); each answer links to `#shloka-N`. Recent
 scores are kept in localStorage `ss-quiz` only. The owner ruled OUT "fill in the missing word" (focus is meaning,
-not memorising). Planned: story questions drafted by Claude in a Google Doc the owner checks; scores on the
-Account page. A new text: add it to quiz.py `TEXTS`.
+not memorising). Planned: scores on the Account page. (Story questions were started and then dropped at the owner's
+request, 2026-12-18 - don't bring them back unless she asks.) A new text: add it to quiz.py `TEXTS`.
 **Narayaneeyam word plays (owner's request 2026-12-17)**: "match the following" questions (about one in four for the
 Narayaneeyam): the shloka, then each word of the play with a dropdown - match it to its meaning in this shloka, or (half the
 time, when every word has one) to its other meaning; "Check" scores the whole set; the answer shows the play's table + note.
