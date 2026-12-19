@@ -168,7 +168,35 @@ def is_parent(entry):
     return entry.get("type") == "parent" or "works" in entry
 
 
+# Invisible characters typed into the docs (zero-width space, BOM, word joiner anywhere; soft hyphen next to
+# Devanagari; zero-width joiner/non-joiner anywhere except right after a virama, where they choose how a
+# conjunct is drawn). They split words on some phones and in search; the owner asked to drop them (2026-12-18).
+INVISIBLE_RE = re.compile(r"[\u200B\uFEFF\u2060]+|(?<=[\u0900-\u097F])\u00AD+|\u00AD+(?=[\u0900-\u097F])"
+                          r"|(?<!\u094D)[\u200C\u200D]+")
+
+
+def strip_invisible(text):
+    return INVISIBLE_RE.sub("", text)
+
+
+def strip_invisible_pages():
+    """Remove the invisible characters from every chapter page (also covers pages made before the rule)."""
+    for top in load_manifest():
+        works = top.get("works", []) if is_parent(top) else [top]
+        for w in works:
+            base = f"{top['slug']}/{w['slug']}" if is_parent(top) else top["slug"]
+            pages = [ROOT / base / c["slug"] / "index.html" for c in w.get("chapters", [])] or [ROOT / base / "index.html"]
+            for page in pages:
+                if not page.exists():
+                    continue
+                text = page.read_text(encoding="utf-8")
+                new = strip_invisible(text)
+                if new != text:
+                    page.write_text(new, encoding="utf-8")
+
+
 def clean_body(body):
+    body = strip_invisible(body)
     body = re.sub(r'src="[^"]*?/media/', 'src="media/', body)
     body = re.sub(r'\s*style="width:[^"]*"', "", body)
     return body
@@ -603,6 +631,7 @@ def build_home(_args=None):
     print(f"Wrote index.html (home) with {len(entries)} entr(y/ies)")
 
     build_group_pages()
+    strip_invisible_pages()                         # before quiz/verses read the pages
     import quiz                                     # quiz data from the chapter pages (quiz/ page reads it)
     quiz.main()
     build_static_pages()

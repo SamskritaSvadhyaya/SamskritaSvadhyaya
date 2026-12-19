@@ -106,6 +106,10 @@ Static site of Sanskrit texts, published with GitHub Pages.
 - **Doc comments never reach the site**: the export puts comment text in those same end `<div>`s
   (skipped) and a "[a]" link (`href="#cmnt1"`) in the text; gdoc_to_body.py, themes.py and the
   disclaimer converter drop those links. The owner may comment freely in her docs.
+- **Invisible characters are removed** (owner's request 2026-12-18): build.py `strip_invisible` drops zero-width spaces,
+  BOMs and word joiners everywhere, soft hyphens next to Devanagari, and zero-width (non-)joiners except right after a
+  virama (there they choose how a conjunct is drawn). Applied to every new body (`clean_body`) and to all chapter pages on
+  every `build.py home` (`strip_invisible_pages`, before quiz/verses read them). The docs still contain them; that's fine.
 - **Plain English spelling, no diacritics** (owner's style): `plain_english.py` turns IAST letters into
   plain spelling (Raghuvaṃśa → Raghuvamsha, Kālidāsa → Kalidasa, Śrīla → Shrila; ś/ṣ → sh, ṛ → ri).
   gdoc_to_body.py applies it to every upload; `python plain_english.py` fixes the whole site.
