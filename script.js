@@ -219,7 +219,7 @@
   } catch {}
 
   // ---- Header "Go to shloka": text -> chapter -> shloka ----
-  const VERSES_VERSION = '2c44ab82fd';
+  const VERSES_VERSION = '562c04a4ce';
   (() => {
     const controls = document.querySelector('.controls');
     const header = document.querySelector('.site-header');
