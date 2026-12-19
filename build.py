@@ -135,7 +135,7 @@ def load_manifest():
 
 def save_manifest(entries):
     MANIFEST.write_text(
-        json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        strip_invisible(json.dumps(entries, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8"
     )
 
 
