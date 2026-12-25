@@ -49,7 +49,7 @@ TEXTS = {
 NUM = re.compile(r"॥\s*([0-9०-९]+(?:\s*\.\s*[0-9०-९]+)+)\s*॥")
 GRAMMAR = re.compile(r"लकार|वचनम्|विभक्ति|प्रथमा|द्वितीया|तृतीया|चतुर्थी|पञ्चमी|षष्ठी|सप्तमी|सम्बोधन|संबोधन|पुरुषः\s*,")
 TERMS = re.compile(r"[\u0900-\u097F]*(?:लिङ्गः|लकारः|पुरुषः|वचनम्|पदम्|कर्तरि|भावकर्मणोः|कर्मणि)[\u0900-\u097F]*")
-BLOCK = re.compile(r"(<hr[^>]*>)|<p([^>]*)>(.*?)</p>", re.S)
+BLOCK = re.compile(r"(<hr[^>]*>)|<(p|ul|ol)([^>]*)>(.*?)</\2>", re.S)
 DEVA = re.compile(r"[ऀ-ॿ]")
 
 
@@ -114,11 +114,18 @@ def chapter_data(rel):
     if not page.exists():
         return []
     m = re.search(r'<main[^>]*id="content".*?</main>', page.read_text(encoding="utf-8"), re.S)
-    shlokas, cur, open_ = [], None, False
-    for hr, attrs, inner in BLOCK.findall(m.group(0) if m else ""):
+    shlokas, cur, open_, after_meaning = [], None, False, False
+    for hr, tag, attrs, inner in BLOCK.findall(m.group(0) if m else ""):
         if hr:                                        # a shloka's section ends at the rule after it
             open_ = False
             continue
+        if tag in ("ul", "ol"):
+            # a list right after the Simple Meaning (Narayaneeyam 93.3-93.8) is part of the meaning
+            if cur is not None and open_ and after_meaning:
+                items = [text_of(i) for i in re.findall(r"<li[^>]*>(.*?)</li>", inner, re.S)]
+                cur["m"] = " ".join([cur["m"]] + [i for i in items if i]).strip()
+            continue
+        after_meaning = False
         t = text_of(inner)
         if "text-align:center" in attrs and NUM.search(t) and DEVA.search(t):
             num = re.sub(r"\s", "", NUM.findall(t)[-1])
@@ -133,6 +140,7 @@ def chapter_data(rel):
         elif re.match(r"\s*Simple\s+Meaning", t, re.I):
             if not cur["m"]:
                 cur["m"] = re.sub(r"^\s*Simple\s+Meaning\s*:?\s*", "", t, flags=re.I)
+                after_meaning = True
         elif "text-align:center" not in attrs and re.search(r"font-size:0\.[5-9]\d*em", inner):
             # the owner's small-print dictionary notes ("... src. Kosha, Ashtadhyayi"); other small print
             # (Anvaya, literal meaning of the anvaya, remarks) is not used

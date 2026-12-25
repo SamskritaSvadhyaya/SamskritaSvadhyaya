@@ -244,7 +244,11 @@ def main():
         return inner
 
     out = []
-    for block in body.find_all(["p", "h1", "h2", "h3", "h4", "h5", "h6", "hr"]):
+    # List items (bulleted / numbered lists in the doc, e.g. Narayaneeyam 93.3-93.8) are kept too: they
+    # were skipped until 2026-12-25. Consecutive items go into one <ul> (<ol> for a numbered list).
+    for block in body.find_all(["p", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "li"]):
+        if block.name != "li" and block.find_parent("li"):
+            continue                                  # a paragraph inside a list item: part of the item
         # Google puts the doc's page header and footer in <div>s directly under <body>
         # (the text itself is not in a div). They stay in the doc but are left off the site.
         if any(par.name == "div" and par.parent is body for par in block.parents):
@@ -266,6 +270,16 @@ def main():
         if "<img" in content and plain:
             content = content.replace("<img ", '<img class="inline" ')
         tag = block.name
+        if tag == "li":
+            kind = "ol" if block.parent is not None and block.parent.name == "ol" else "ul"
+            level = re.search(r"-(\d+)(?:\s|$)", " ".join(block.parent.get("class", []))) if block.parent else None
+            indent = int(level.group(1)) if level else 0
+            item = f'<li{" style=" + chr(34) + "margin-left:" + str(1.5 * indent) + "em" + chr(34) if indent else ""}>{content}</li>'
+            if out and out[-1].endswith(f"</{kind}>") and out[-1].startswith(f"<{kind}"):
+                out[-1] = out[-1][: -len(f"</{kind}>")] + item + f"</{kind}>"
+            else:
+                out.append(f"<{kind}>{item}</{kind}>")
+            continue
         # A meaning paragraph accidentally given a Heading style in the doc ("Anvaya: …"
         # as Heading 2) is still body text: render it as a normal paragraph.
         mislabelled = tag != "p" and bool(_MEANING_LABEL.match(plain))
