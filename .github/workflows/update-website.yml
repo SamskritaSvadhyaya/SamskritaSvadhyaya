@@ -63,7 +63,15 @@ jobs:
           git config user.email "${{ github.repository_owner }}@users.noreply.github.com"
           git add -A
           git commit -q -m "Update from Google Docs (phone): $SUMMARY"
-          git push -q
+          # Something else (the meaning recorder, the laptop button) may have published while this ran:
+          # take its changes and push again, instead of failing (two failures 2026-12-15).
+          ok=""
+          for i in 1 2 3; do
+            if git push -q; then ok=1; break; fi
+            sleep 10
+            git pull -q --rebase || { git rebase --abort; echo "Could not combine with a change published meanwhile - nothing published. Run the button again."; exit 1; }
+          done
+          [ -n "$ok" ] || { echo "Could not publish after 3 tries - run the button again."; exit 1; }
           # A push made from here does not always start the GitHub Pages build by itself.
           gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null || true
           echo "Published: $SUMMARY"
