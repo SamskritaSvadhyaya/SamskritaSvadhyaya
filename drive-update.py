@@ -182,10 +182,13 @@ def main():
             state[d["id"]] = d["modifiedTime"]                    # BG-N doc, notes): never made into a page;
             continue                                              # looked at again only once it is edited
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / f"{title}.html"
+            # The doc title is handed over directly: a long title (Dashaka 81's) is too long for a file name.
+            path = Path(tmp) / "doc.html"
             path.write_bytes(r.content)
-            real_wrap = uw.wrap
+            real_wrap, real_read = uw.wrap, uw.read_download
             uw.wrap = lambda t, data, folder, doc_id=None, _id=d["id"]: real_wrap(t, data, folder, doc_id or _id)
+            full = re.sub(r"\s*\(\d+\)$", "", title).replace("\ufeff", "").strip()
+            uw.read_download = lambda p, _t=full: (_t, real_read(p)[1])
             try:
                 done.append(uw.update_one(path, print))
             except uw.Problem as e:
@@ -194,7 +197,7 @@ def main():
                 skipped.append(d["name"])                         # not recorded: checked again next time
                 continue
             finally:
-                uw.wrap = real_wrap
+                uw.wrap, uw.read_download = real_wrap, real_read
         state[d["id"]] = d["modifiedTime"]
     if dry:
         return
