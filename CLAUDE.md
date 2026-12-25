@@ -101,6 +101,9 @@ Static site of Sanskrit texts, published with GitHub Pages.
   {"content": base64(html), "mimeType": "text/html", "title": "<doc title>"} before importing.
 - `gdoc_to_body.py` — converts a Drive `download_file_content` (text/html export) result JSON
   into a page body, keeping colours, alignment, sizes.
+- **Lists in docs are kept** (fixed 2026-12-25): gdoc_to_body.py used to skip bulleted/numbered list items (only p/h*/hr
+  were read), so e.g. Narayaneeyam 93.3-93.8's numbered teachers never reached the page; 27 docs were re-imported. Items
+  now become <ul>/<ol>; quiz.py appends a list that follows a Simple Meaning to that meaning.
 - **No doc page headers/footers on the site**: gdoc_to_body.py skips Google's header/footer
   (the `<div>`s directly under `<body>` in the HTML export); they stay in the docs.
 - **Doc comments never reach the site**: the export puts comment text in those same end `<div>`s
