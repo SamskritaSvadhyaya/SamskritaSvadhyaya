@@ -48,7 +48,8 @@ Static site of Sanskrit texts, published with GitHub Pages.
   `work-index`, `parent-index`, `home`.
 - **`import-drive.py <download.json>`** — the standard way to (re-)upload one chapter from Drive:
   works out the target from the doc title (Dashaka N / Sundarakanda Sarga N / KK - Sarga N /
-  Yuddhakanda - Sarga N), replaces the old page, refreshes the name (Narayaneeyam: the dashaka name from the doc
+  Yuddhakanda - Sarga N; since 2026-12-27 the owner names them "SK - N <description>", "KK - N <description>",
+  "YK - N <description>" - both styles are accepted), replaces the old page, refreshes the name (Narayaneeyam: the dashaka name from the doc
   title, shown under the "Dashaka N" heading) and description from the doc, rebuilds indexes, home, SEO and sitemap. `--dry-run` shows
   what would change. Refuses withheld dashakas (release first) and unknown docs. Keep scratch
   files (diffs, staging) OUT of the repo — `*.diff` is gitignored after strays got published.
