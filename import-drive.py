@@ -5,7 +5,7 @@ Takes a saved `download_file_content` result (HTML export, JSON with
 title/mimeType/content) and works out where it goes from the document's title:
 
     "Dashaka N - <name>"        -> narayaneeyam/dashaka-N/        title "Dashaka N", description <name>
-    "Sundarakanda Sarga N"      -> thestoryofhanuman/sundarakanda/sarga-N/
+    "Sundarakanda Sarga N"      -> thestoryofhanuman/sundarakanda/sarga-N/   (also "SK - N <description>")
     "KK - Sarga N - [<name>]"   -> thestoryofhanuman/kishkindhakanda/sarga-N/
     "Yuddhakanda - Sarga N..." (older spelling "Yudhdhakanda" also works) -> thestoryofhanuman/yudhdhakanda/sarga-N/
 
@@ -42,6 +42,8 @@ PATTERNS = [
     #  name from title?, (lowest, highest) chapter number for this work)
     (r"Dashaka\s+(\d+)\s*-\s*(.+)", None, "narayaneeyam", "dashaka", "Dashaka", "दशकम्", True, (1, 100)),
     (r"Sundarakanda\s+Sarga\s+(\d+)\b.*", "thestoryofhanuman", "sundarakanda", "sarga", "Sarga", "सर्गः", False, (1, 68)),
+    # New names (2026-12-27): "SK - 6 Hanuman enters the palace of Ravana. ..." (description stays from the doc).
+    (r"SK\s*-\s*(\d+)\b.*", "thestoryofhanuman", "sundarakanda", "sarga", "Sarga", "सर्गः", False, (1, 68)),
     (r"KK\s*-\s*Sarga\s+(\d+)\b.*", "thestoryofhanuman", "kishkindhakanda", "sarga", "Sarga", "सर्गः", False, (1, 67)),
     (r"Yu[dh]+akanda\s*-?\s*Sarga\s+(\d+)\b.*", "thestoryofhanuman", "yudhdhakanda", "sarga", "Sarga", "सर्गः", False, (1, 128)),
     # Shrimad Bhagavatam Canto 10 docs: "श्रीमद्भागवतमहापुराणम् Ch.N" or "SB-10.N <title>".
