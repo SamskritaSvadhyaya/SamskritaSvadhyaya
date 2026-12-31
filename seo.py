@@ -204,8 +204,8 @@ def apply(path, url_path, info):
     s = f.read_text(encoding="utf-8")
     url = SITE + url_path
     desc = info["desc"][:300]
-    # Every page shares the ॐ preview picture (the owner's choice for link previews).
-    image = SITE + "og-image.png"
+    # Every page shares the SS monogram preview picture (owner's choice 2026-12-31; was the Om). ?v= makes apps fetch it afresh.
+    image = SITE + "og-image.png?v=2"
     tags = [
         f'<link rel="canonical" href="{attr(url)}" />',
         f'<meta property="og:site_name" content="{attr(NAME)}" />',

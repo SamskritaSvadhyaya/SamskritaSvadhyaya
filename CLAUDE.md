@@ -120,7 +120,7 @@ Static site of Sanskrit texts, published with GitHub Pages.
 - **No pictures anywhere on the site** (owner's decision 2026-11-09): `gdoc_to_body.py` drops every
   picture in a doc (`KEEP_IMAGES = False`), texts.json has no `image` fields, home/collection tiles
   show ॐ. If a doc has a picture that is really part of a sentence (e.g. a number pasted as an
-  image), type it into the page as text. The only image file is `og-image.png` (ॐ link preview
+  image), type it into the page as text. The only image file is `og-image.png` (SS monogram link preview since 2026-12-31, was ॐ; bump `?v=` in seo.py when it changes
   used by every page via seo.py — not shown on the site).
 - `import-chapter.sh`, `import-all.sh`, `import-ramayana.sh`, `convert.sh` — importers.
 - `import-narayaneeyam.sh <download-dir>` — imports all 100 dashakas. Re-running it republishes
