@@ -1583,3 +1583,14 @@ body { background-image: none; }
 #to-top { background: #1e4d36; color: #f6d98a; box-shadow: none; border: 2px solid #d08a17; }
 #to-top:hover { background: #b02a17; }
 .home { animation: none; }
+
+/* SS monogram in the header (owner's choice 2026-12-31, same as the YouTube watermark): green S, red S on a cream disc
+   with a gold ring and a small mural stripe. */
+.brand .mono { flex-shrink: 0; position: relative; width: 2.55rem; height: 2.55rem; border-radius: 50%; box-sizing: border-box;
+  background: #f8edd2; border: 2px solid #f6d98a; box-shadow: inset 0 0 0 2px #1e4d36;
+  font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 1.34rem; line-height: 1; letter-spacing: -.04em;
+  color: #1e4d36; display: flex; align-items: center; justify-content: center; padding-bottom: .28rem; }
+.brand .mono b { color: #b02a17; font-weight: 700; }
+.brand .mono::after { content: ""; position: absolute; left: 50%; bottom: .45rem; width: 1.1rem; height: 3px; transform: translateX(-50%);
+  background: linear-gradient(#b02a17 0 1px, #d08a17 1px 2px, #1e4d36 2px); }
+@media (max-width: 400px) { .brand .mono { width: 2rem; height: 2rem; font-size: 1.02rem; } }

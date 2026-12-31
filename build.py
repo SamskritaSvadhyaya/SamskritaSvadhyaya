@@ -62,7 +62,7 @@ HEADER = """  <div id="progress"></div>
   <header class="site-header">
     <div class="nav-inner">
       <a class="brand" href="{{REL}}index.html">
-        <span class="om">ॐ</span>
+        <span class="mono" aria-hidden="true">S<b>S</b></span>
         <span class="title">Samskrita Svadhyaya</span>
       </a>
       <div class="controls" role="toolbar" aria-label="Reading controls">
